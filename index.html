@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>跨年 × 農曆年：世界節慶大冒險！</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.88); opacity: 0; }
+      70% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45); }
+      70% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+    }
+    .anim-float { animation: floatSlow 3.2s ease-in-out infinite; }
+    .anim-pop { animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .anim-shake { animation: shakeX 0.35s ease-in-out; }
+    .anim-pulse-ring { animation: pulseRing 1.6s infinite; }
+
+    /* Flip card */
+    .perspective { perspective: 1000px; }
+    .flip-inner {
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+    .flip-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-back { transform: rotateY(180deg); }
+
+    /* Hide scrollbar cleanly for tab strip */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Festive subtle accent gradients that look great in both light & dark */
+    .festive-banner {
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.16) 0%, rgba(245, 158, 11, 0.16) 50%, rgba(59, 130, 246, 0.16) 100%);
+    }
+    .vocab-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 1px 7px;
+      margin: 0 2px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1.5px solid var(--primary);
+      background: color-mix(in srgb, var(--primary) 12%, transparent);
+      color: var(--foreground);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .vocab-pill:hover {
+      transform: translateY(-1px) scale(1.04);
+      background: color-mix(in srgb, var(--primary) 24%, transparent);
+    }
+    .match-line {
+      stroke-linecap: round;
+      stroke-dasharray: 8 4;
+      animation: dashMove 1.4s linear infinite;
+    }
+    @keyframes dashMove {
+      to { stroke-dashoffset: -24; }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-w-0 overflow-x-hidden">
+  <!-- Fireworks Celebration Canvas Overlay -->
+  <canvas id="fx-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <!-- Main App Shell -->
+  <div class="max-w-5xl mx-auto px-3 sm:px-5 py-4 space-y-4 min-w-0">
+
+    <!-- Top Festive Header & HUD -->
+    <header class="rounded-2xl border border-[var(--border)] bg-[var(--card)] festive-banner p-4 shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-12 h-12 rounded-2xl bg-[var(--card)] border border-[var(--card-border)] flex items-center justify-center shrink-0 shadow-sm anim-float text-2xl" aria-hidden="true">
+            🏮
+          </div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-[var(--foreground)]">
+                跨年 × 農曆年：世界節慶大冒險！
+              </h1>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)]">
+                30 生詞全收錄
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-0.5">
+              玩遊戲學文化！闖關收集 6 枚世界節慶徽章，成為跨年與春節語文小達人 ✨
+            </p>
+          </div>
+        </div>
+
+        <!-- HUD Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--card)] border border-[var(--card-border)] text-xs font-bold">
+            <span>🏆 積分</span>
+            <span id="hud-score" class="text-sm tabular-nums text-[var(--primary)]">0</span>
+          </div>
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--card)] border border-[var(--card-border)] text-xs font-bold">
+            <span>🔥 連擊</span>
+            <span id="hud-combo" class="text-sm tabular-nums text-[var(--warning)]">0</span>
+          </div>
+          <button id="btn-badges" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--card)] border border-[var(--card-border)] hover:border-[var(--primary)] text-xs font-bold transition cursor-pointer">
+            <span>⭐ 徽章</span>
+            <span id="hud-badges" class="tabular-nums text-[var(--success)]">0/6</span>
+          </button>
+          <button id="btn-sound" type="button" title="開關音效" class="px-2.5 py-1.5 rounded-xl bg-[var(--card)] border border-[var(--card-border)] hover:border-[var(--primary)] text-xs font-bold transition cursor-pointer">
+            🔊 音效開
+          </button>
+          <button id="btn-firework" type="button" title="放一場煙火！" class="px-2.5 py-1.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold hover:opacity-90 transition cursor-pointer">
+            🎆 放煙火
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-3 pt-3 border-t border-[var(--card-border)] flex flex-col sm:flex-row sm:items-center gap-2">
+        <div class="flex items-center justify-between sm:justify-start gap-2 text-xs text-[var(--muted-foreground)] shrink-0">
+          <span class="font-semibold">冒險進度</span>
+          <span id="hud-rank" class="font-bold text-[var(--foreground)]">🌱 節慶見習生</span>
+        </div>
+        <div class="flex-1 h-2.5 rounded-full bg-[var(--background)] border border-[var(--card-border)] overflow-hidden">
+          <div id="hud-progress-bar" class="h-full rounded-full bg-[var(--primary)] transition-all duration-500" style="width: 4%"></div>
+        </div>
+        <span id="hud-learned" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] shrink-0">已點亮 0/30 詞</span>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" role="tablist" aria-label="遊戲關卡選單">
+      <button data-tab="hub" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer">
+        🗺️ 冒險地圖
+      </button>
+      <button data-tab="study" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer">
+        📖 課文與寶庫
+      </button>
+      <button data-tab="connect" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer">
+        🎨 看圖連連看
+      </button>
+      <button data-tab="country" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer">
+        🌍 國家配對趣
+      </button>
+      <button data-tab="fill" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer">
+        ✨ 選詞填填看
+      </button>
+      <button data-tab="sentence" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer">
+        ✍️ 造句小工坊
+      </button>
+      <button data-tab="boss" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer">
+        ⚡ 跨年快問快答
+      </button>
+    </nav>
+
+    <!-- Toast Banner -->
+    <div id="toast" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl border border-[var(--border)] bg-[var(--card)] shadow-lg text-sm font-bold flex items-center gap-2 anim-pop max-w-[92vw]">
+      <span id="toast-icon">🎉</span>
+      <span id="toast-msg"></span>
+    </div>
+
+    <!-- Main Dynamic View Container -->
+    <main id="app-view" class="min-w-0"></main>
+
+  </div>
+
+  <!-- Vocabulary Detail Modal -->
+  <div id="vocab-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--card)] shadow-2xl p-5 space-y-4 anim-pop max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div id="modal-svg" class="w-16 h-16 rounded-2xl bg-[var(--background)] border border-[var(--card-border)] flex items-center justify-center shrink-0 p-1"></div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="modal-num" class="text-xs font-mono px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--card-border)] text-[var(--muted-foreground)]"></span>
+              <span id="modal-theme" class="text-xs font-bold px-2 py-0.5 rounded-full"></span>
+            </div>
+            <h3 id="modal-word" class="text-xl font-extrabold mt-1"></h3>
+            <p id="modal-zhuyin" class="text-sm font-bold text-[var(--primary)] tracking-wider"></p>
+          </div>
+        </div>
+        <button id="modal-close" type="button" class="w-8 h-8 rounded-full border border-[var(--card-border)] bg-[var(--background)] flex items-center justify-center text-sm font-bold hover:border-[var(--primary)] cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--card-border)]">
+          <div class="text-xs font-bold text-[var(--muted-foreground)] mb-1">📘 教育部國語辭典釋義</div>
+          <p id="modal-meaning" class="text-sm leading-relaxed"></p>
+        </div>
+        <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--card-border)]">
+          <div class="text-xs font-bold text-[var(--muted-foreground)] mb-1">💬 生活例句</div>
+          <p id="modal-example" class="text-sm leading-relaxed"></p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button id="modal-speak" type="button" class="flex-1 py-2.5 px-3 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-xs sm:text-sm font-bold transition cursor-pointer">
+          🔊 唸給我聽
+        </button>
+        <button id="modal-mark" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-bold hover:opacity-90 transition cursor-pointer">
+          ✅ 我記住了！(+10分)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Badges Modal -->
+  <div id="badges-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-lg rounded-2xl border border-[var(--border)] bg-[var(--card)] shadow-2xl p-5 space-y-4 anim-pop max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold">🏅 世界節慶榮譽徽章櫃</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">完成各關卡挑戰即可點亮全部 6 枚專屬徽章！</p>
+        </div>
+        <button id="badges-close" type="button" class="w-8 h-8 rounded-full border border-[var(--card-border)] bg-[var(--background)] flex items-center justify-center text-sm font-bold hover:border-[var(--primary)] cursor-pointer">✕</button>
+      </div>
+      <div id="badges-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. COMPLETE WORKSHEET DATA (30 Vocab + 2 Stories + All Practice Sets)
+    // =========================================================================
+    const VOCAB = [
+      { id: 1, num: '(01)', theme: 'ny', word: '台灣', alt: '臺灣', zhuyin: 'ㄊㄞˊ ㄨㄢ', meaning: '指臺灣本島及澎湖、金門、馬祖等地區（簡稱「臺」）。位於亞洲東南部，東濱太平洋，西以臺灣海峽與福建省相望。', example: '臺灣四面環海，擁有豐富的自然景觀與熱情的人情味。' },
+      { id: 2, num: '(02)', theme: 'ny', word: '演唱會', zhuyin: 'ㄧㄢˇ ㄔㄤˋ ㄏㄨㄟˋ', meaning: '由《重編本》「演唱」（公開表演歌唱）與「音樂會」（在公開場合演奏或演唱音樂的聚會）組成，指公開歌唱表演的聚會。', example: '演唱會還沒開始，從四面八方湧來的歌迷，早就將會場擠得水洩不通了。（《簡編本》）' },
+      { id: 3, num: '(03)', theme: 'ny', word: '倒數計時', zhuyin: 'ㄉㄠˋ ㄕㄨˇ ㄐㄧˋ ㄕˊ', meaning: '1. 將時間從後面往前數。2. 比喻事情到達最後階段。', example: '即席演講限時三分鐘，現在開始倒數計時。（《簡編本》）' },
+      { id: 4, num: '(04)', theme: 'ny', word: '煙火', zhuyin: 'ㄧㄢ ㄏㄨㄛˇ', meaning: '一種以火硝為主，並摻雜其他藥物製成的物品。燃燒時噴射出各種變幻燦爛的形狀，供遊戲觀賞之用。', example: '黑漆漆的天空，被燃燒的煙火點綴得光明燦爛。（《簡編本》）' },
+      { id: 5, num: '(05)', theme: 'ny', word: '曙光', zhuyin: 'ㄕㄨˋ ㄍㄨㄤ', meaning: '1. 清晨大地初現的亮光。2. 比喻轉機的希望。', example: '清晨第一道曙光出現前，許多人就已經展開一天的工作了。（《簡編本》）' },
+      { id: 6, num: '(06)', theme: 'ny', word: '美國紐約', zhuyin: 'ㄇㄟˇ ㄍㄨㄛˊ ㄋㄧㄡˇ ㄩㄝ', meaning: '「美國」為北美洲聯邦國家；「紐約」為美國第一大都市，位於紐約州東南，為經濟與工商業中心，有自由女神像等名勝。', example: '美國紐約的時報廣場每年跨年都會吸引大批民眾前來倒數。' },
+      { id: 7, num: '(07)', theme: 'ny', word: '水晶球', zhuyin: 'ㄕㄨㄟˇ ㄐㄧㄥ ㄑㄧㄡˊ', meaning: '「水晶」為無色透明、有良好結晶外形的石英，可製眼鏡、寶石或裝飾品。「水晶球」指水晶製成的球體。', example: '有些人每逢歲末，都會用水晶球推算來年的世運。（《簡編本》）' },
+      { id: 8, num: '(08)', theme: 'ny', word: '午夜', zhuyin: 'ㄨˇ ㄧㄝˋ', meaning: '半夜（即深夜十二時左右）。', example: '看完晚場電影，已接近午夜了。（《簡編本》）' },
+      { id: 9, num: '(09)', theme: 'ny', word: '日本', zhuyin: 'ㄖˋ ㄅㄣˇ', meaning: '國名。位於亞洲東部太平洋與日本海之間，由本州、四國、九州、北海道等四大島及附近小島組成，首都為東京都。', example: '爸爸今年冬天計畫帶全家人去日本體驗當地的跨年文化。' },
+      { id: 10, num: '(10)', theme: 'ny', word: '蕎麥麵', zhuyin: 'ㄑㄧㄠˊ ㄇㄞˋ ㄇㄧㄢˋ', meaning: '用蕎麥粉作成的麵。（《重編本》）「蕎麥」為草本植物，瘦果磨粉可供食用。', example: '日本人在跨年夜會吃一碗熱呼呼的蕎麥麵，象徵長壽與好運。' },
+      { id: 11, num: '(11)', theme: 'ny', word: '除夜之鐘', zhuyin: 'ㄔㄨˊ ㄧㄝˋ ㄓ ㄓㄨㄥ', meaning: '《重編本》「除夜」指農曆年最末一日的夜晚（亦稱除夕）。「除夜之鐘」為日本文化習俗，指跨年夜寺廟敲響 108 下的鐘聲（辭典未單獨收錄此詞）。', example: '跨年夜晚聽見莊嚴的除夜之鐘，讓人感覺心裡平靜又踏實。' },
+      { id: 12, num: '(12)', theme: 'ny', word: '煩惱', zhuyin: 'ㄈㄢˊ ㄋㄠˇ', meaning: '1. 情緒愁悶而不快活。2. 煩悶而不快活的情緒。', example: '令人煩惱的事情難免，我們得看開點！（《簡編本》）' },
+      { id: 13, num: '(13)', theme: 'ny', word: '初詣', zhuyin: 'ㄔㄨ ㄧˋ', meaning: '日本文化專有名詞，指元旦一早第一次去神社參拜祈福（日語漢字詞，教育部國語辭典未收錄）。', example: '大年初一早晨，許多日本民眾會穿上傳統服飾去神社進行初詣。' },
+      { id: 14, num: '(14)', theme: 'ny', word: '西班牙', zhuyin: 'ㄒㄧ ㄅㄢ ㄧㄚˊ', meaning: '國名。位於南歐伊比利半島的大部分，首都為馬德里，主要語言為西班牙語。', example: '西班牙人在跨年鐘聲響起時，會吃下十二顆葡萄迎接新年。' },
+      { id: 15, num: '(15)', theme: 'ny', word: '好運', zhuyin: 'ㄏㄠˇ ㄩㄣˋ', meaning: '幸運。', example: '他摸彩得到的獎品剛好是自己最想要的音響，真是好運！（《簡編本》）' },
+      { id: 16, num: '(16)', theme: 'cny', word: '大掃除', zhuyin: 'ㄉㄚˋ ㄙㄠˇ ㄔㄨˊ', meaning: '大規模或大範圍的打掃環境。', example: '農曆過年前，全家人一起進行年終大掃除，把家裡打掃得乾乾淨淨。' },
+      { id: 17, num: '(17)', theme: 'cny', word: '春聯', zhuyin: 'ㄔㄨㄣ ㄌㄧㄢˊ', meaning: '農曆新年時，以紅紙書寫並張貼在門兩側的吉祥聯語。', example: '爺爺在門口貼了「天增歲月人增壽，春滿乾坤福滿門」的春聯。（《簡編本》）' },
+      { id: 18, num: '(18)', theme: 'cny', word: '除夕', zhuyin: 'ㄔㄨˊ ㄒㄧˋ', meaning: '農曆十二月最後一天的夜晚。也泛指一年的最後一天。', example: '除夕是全家團圓吃年夜飯的日子。（《簡編本》）' },
+      { id: 19, num: '(19)', theme: 'cny', word: '圍爐', zhuyin: 'ㄨㄟˊ ㄌㄨˊ', meaning: '1. 圍坐在火爐四周。2. 特指除夕夜一家人的團聚。', example: '不管交通多麼壅塞，我還是一定得趕回家圍爐。（《簡編本》）' },
+      { id: 20, num: '(20)', theme: 'cny', word: '壓歲錢', zhuyin: 'ㄧㄚ ㄙㄨㄟˋ ㄑㄧㄢˊ', meaning: '農曆除夕時，長輩給晚輩的錢。有為對方求福求壽的意思。', example: '他將每一年收到的壓歲錢存起來，數目頗為可觀。（《簡編本》）' },
+      { id: 21, num: '(21)', theme: 'cny', word: '守歲', zhuyin: 'ㄕㄡˇ ㄙㄨㄟˋ', meaning: '除夕守夜通宵不眠。', example: '除夕夜晚，我們全家人一起圍爐守歲，好不熱鬧！（《簡編本》）' },
+      { id: 22, num: '(22)', theme: 'cny', word: '走春', zhuyin: 'ㄗㄡˇ ㄔㄨㄣ', meaning: '春節時出門拜年，稱為「走春」。', example: '大年初一早晨，爸爸帶著我們出門走春，向親戚朋友拜年。' },
+      { id: 23, num: '(23)', theme: 'cny', word: '舞龍舞獅', zhuyin: 'ㄨˇ ㄌㄨㄥˊ ㄨˇ ㄕ', meaning: '《簡編本》分收「舞龍」與「舞獅」，皆為傳統民俗體育與表演藝術，常在歲時節慶演出，增添年節氣氛。', example: '每逢年節，都可觀賞國軍健兒舞龍舞獅的英姿。（《簡編本》）' },
+      { id: 24, num: '(24)', theme: 'cny', word: '韓國', zhuyin: 'ㄏㄢˊ ㄍㄨㄛˊ', meaning: '國名。位於朝鮮半島。南半部為大韓民國，簡稱「南韓」或「韓國」。', example: '韓國人過春節時，一家人會聚在一起祭拜祖先並享用傳統美食。' },
+      { id: 25, num: '(25)', theme: 'cny', word: '歲拜', zhuyin: 'ㄙㄨㄟˋ ㄅㄞˋ', meaning: '韓國文化專有名詞，指韓國晚輩在春節向長輩行大禮拜年（教育部國語辭典未收錄）。', example: '在韓國春節這天，孩子們會穿上韓服向長輩行歲拜禮，祝福長輩健康長壽。' },
+      { id: 26, num: '(26)', theme: 'cny', word: '年糕湯', zhuyin: 'ㄋㄧㄢˊ ㄍㄠ ㄊㄤ', meaning: '由《簡編本》「年糕」（用糯米蒸成的糕點）延伸之韓國春節應節湯品（辭典收錄「年糕」，未單獨收錄「年糕湯」）。', example: '韓國春節早上吃一碗熱呼呼的年糕湯，象徵新的一年又長大一歲。' },
+      { id: 27, num: '(27)', theme: 'cny', word: '越南', zhuyin: 'ㄩㄝˋ ㄋㄢˊ', meaning: '國名。位於東南亞、中南半島東南部，首都為河內。', example: '越南的農曆新年氣氛十分熱鬧，家裡常會擺放桃花或黃色梅花。' },
+      { id: 28, num: '(28)', theme: 'cny', word: '年糕', zhuyin: 'ㄋㄧㄢˊ ㄍㄠ', meaning: '用糯米蒸成的糕點。是舊曆年的應節食品。', example: '每逢過年，媽媽都會親手蒸製年糕，以供祭祖之用。（《簡編本》）' },
+      { id: 29, num: '(29)', theme: 'cny', word: '撈魚生', zhuyin: 'ㄌㄠ ㄩˊ ㄕㄥ', meaning: '新加坡與馬來西亞華人過年習俗，用筷子將生魚片與七彩配料高高撈起祈求好運（教育部國語辭典未收錄）。', example: '過年聚餐時，大家圍著大圓桌一起撈魚生，祝福新年事事順利。' },
+      { id: 30, num: '(30)', theme: 'cny', word: '團圓', zhuyin: 'ㄊㄨㄢˊ ㄩㄢˊ', meaning: '親屬團聚。', example: '經過多年的找尋，王老伯終於和失散的親人團圓了。（《簡編本》）' },
+    ];
+
+    const STORIES = {
+      ny: {
+        title: '世界各地怎麼跨年？',
+        subtitle: '第一部分：跨年（西曆十二月三十一日～一月一日）',
+        badge: '🎆 跨年篇',
+        paragraphs: [
+          '十二月三十一日晚上，全世界許多國家的人們會一起迎接新的一年。',
+          '在[[1]]，大家喜歡參加熱鬧的跨年[[2]]，一起[[3]]，等著看高樓施放璀璨的[[4]]。隔天一月一日清晨，不少人也會早起去高山或海邊迎接「第一道[[5]]」，像是阿里山的日出活動，希望用溫暖的陽光展開新的一年。',
+          '在[[6]]，最具代表性的活動是在時報廣場等待「[[7]]緩緩落下」，大家在[[8]]時分一起歡呼、倒數，慶祝新年到來。',
+          '在[[9]]，跨年叫作「大晦日」，大家會吃一碗代表長壽的「跨年[[10]]」，晚上聽寺廟敲響 108 下「[[11]]」，希望把過去一年的[[12]]都敲走；元旦一早，則會去神社「[[13]]」（第一次參拜），祈求平安。',
+          '在[[14]]，人們在午夜鐘聲響起時，會隨著每一聲鐘響吃一顆葡萄，一共吃下 12 顆葡萄，象徵新的一年每個月都平平安安、[[15]]滿滿。',
+          '雖然每個國家的慶祝方式不一樣，但大家的心情都一樣，都是開開心心地告別過去，勇敢迎接新的一年。'
+        ]
+      },
+      cny: {
+        title: '歡歡喜喜過農曆年',
+        subtitle: '第二部分：農曆新年（春節）',
+        badge: '🧧 農曆年篇',
+        paragraphs: [
+          '農曆新年是台灣與許多亞洲國家最重要的傳統節日。',
+          '在台灣，過年前家家戶戶會[[16]]、貼[[17]]、辦年貨。到了[[18]]晚上，全家人會坐在一起「[[19]]」吃年夜飯，長輩會發「[[20]]」祝福晚輩平安長大，大家還會「[[21]]」陪伴家人。到了大年初一到初五，許多人會出門「[[22]]」拜年、到廟裡祈求平安，老街或文化園區也能看到[[23]]、發錢母等熱鬧活動。',
+          '在[[24]]，農曆新年叫作「春節（Seollal）」。家家戶戶會先祭拜祖先，晚輩會向長輩行大禮「[[25]]（Sebae）」，長輩則會準備壓歲錢祝福孩子。這一天，大家通常會吃一碗熱呼呼的「[[26]]（Tteokguk）」，象徵自己又長大一歲了。',
+          '在[[27]]，農曆新年是全年最盛大的節日，大家會在家裡擺放黃色梅花或桃花，代表好運與春天的到來。過年時，越南人常吃用葉子包起來的方形「[[28]]（Bánh Chưng）」，大人也會把紅包送給小孩，祝福他們健康快樂。',
+          '在新加坡與馬來西亞，當地的華人過年時有一項很有趣的習俗叫作「[[29]]」（或稱「七彩魚生」）。全家人或朋友會圍在桌邊，用筷子把盤子裡的生魚片與七彩配料高高撈起，一邊大喊「發啊！」，祈求新的一年越來越順利、豐收滿滿。',
+          '不管是哪一個國家的農曆新年，大家最珍惜的都是「和家人[[30]]」以及「互相送上祝福」。'
+        ]
+      }
+    };
+
+    // Custom cute inline SVG generator for all 30 vocabulary cards
+    function getVocabSVG(id) {
+      const svgs = {
+        1: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#E0F2FE"/><path d="M40 10 C55 18 58 46 44 70 C30 64 26 38 35 16 Z" fill="#86EFAC" stroke="#15803D" stroke-width="2"/><rect x="36" y="22" width="8" height="36" rx="1" fill="#0EA5E9" stroke="#0369A1" stroke-width="1.5"/><path d="M34 30 H46 M34 38 H46 M34 46 H46 M40 14 V22" stroke="#0369A1" stroke-width="2" stroke-linecap="round"/><path d="M12 34 Q18 30 24 34 M58 50 Q64 46 70 50" stroke="#38BDF8" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`,
+        2: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#312E81"/><polygon points="20,10 38,60 12,60" fill="#F43F5E" opacity="0.45"/><polygon points="60,10 68,60 42,60" fill="#38BDF8" opacity="0.45"/><polygon points="40,10 52,60 28,60" fill="#FACC15" opacity="0.45"/><rect x="10" y="56" width="60" height="14" rx="4" fill="#FDBA74"/><circle cx="40" cy="36" r="6" fill="#E2E8F0" stroke="#334155" stroke-width="2"/><path d="M40 42 V58 M33 58 H47" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/><circle cx="22" cy="68" r="5" fill="#1E1B4B"/><circle cx="40" cy="68" r="5" fill="#1E1B4B"/><circle cx="58" cy="68" r="5" fill="#1E1B4B"/></svg>`,
+        3: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#FEF2F2"/><circle cx="40" cy="43" r="24" fill="#EF4444" stroke="#991B1B" stroke-width="2.5"/><circle cx="40" cy="43" r="18" fill="#FFFFFF"/><rect x="35" y="12" width="10" height="7" rx="2" fill="#DC2626"/><path d="M56 22 L62 17" stroke="#DC2626" stroke-width="4" stroke-linecap="round"/><path d="M40 43 V31 M40 43 L49 50" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/><path d="M12 38 Q9 43 12 48 M68 38 Q71 43 68 48" stroke="#F87171" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`,
+        4: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#0F172A"/><g stroke-width="2.5" stroke-linecap="round"><path d="M40 30 V14 M40 30 V46 M40 30 H24 M40 30 H56 M40 30 L29 19 M40 30 L51 41 M40 30 L51 19 M40 30 L29 41" stroke="#38BDF8"/><path d="M22 24 L14 18 M22 24 L30 18 M22 24 L16 32 M22 24 L28 32" stroke="#F43F5E"/><path d="M60 36 L52 30 M60 36 L68 30 M60 36 L54 44 M60 36 L66 44" stroke="#FACC15"/></g><rect x="10" y="56" width="14" height="18" fill="#1E293B"/><rect x="28" y="48" width="16" height="26" fill="#334155"/><rect x="48" y="54" width="20" height="20" fill="#1E293B"/><rect x="32" y="54" width="3" height="3" fill="#FDE047"/><rect x="38" y="60" width="3" height="3" fill="#FDE047"/><rect x="54" y="60" width="3" height="3" fill="#FDE047"/></svg>`,
+        5: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#FEF3C7"/><circle cx="40" cy="44" r="16" fill="#FACC15" stroke="#EA580C" stroke-width="2"/><path d="M40 16 V24 M20 26 L26 31 M60 26 L54 31 M14 42 H21 M66 42 H59" stroke="#F97316" stroke-width="2.5" stroke-linecap="round"/><path d="M35 42 Q37 39 39 42 M41 42 Q43 39 45 42" stroke="#9A3412" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M36 47 Q40 50 44 47" stroke="#9A3412" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M8 58 L26 38 L42 58 Z" fill="#22C55E"/><path d="M38 58 L56 38 L72 58 Z" fill="#16A34A"/><rect x="8" y="56" width="64" height="16" rx="4" fill="#38BDF8"/></svg>`,
+        6: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#DBEAFE"/><rect x="12" y="34" width="12" height="36" fill="#64748B"/><rect x="56" y="24" width="12" height="46" fill="#475569"/><path d="M34 64 L36 36 H44 L46 64 Z" fill="#34D399" stroke="#065F46" stroke-width="1.8"/><circle cx="40" cy="30" r="5" fill="#34D399" stroke="#065F46" stroke-width="1.8"/><path d="M34 26 L40 20 L46 26" stroke="#065F46" stroke-width="2" fill="none"/><path d="M40 32 L40 16" stroke="#065F46" stroke-width="2.5"/><circle cx="40" cy="14" r="3.5" fill="#F97316"/><rect x="30" y="64" width="20" height="8" rx="2" fill="#92400E"/></svg>`,
+        7: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#1E1B4B"/><circle cx="40" cy="32" r="16" fill="#60A5FA" stroke="#E0E7FF" stroke-width="2"/><circle cx="35" cy="27" r="6" fill="#C4B5FD" opacity="0.8"/><path d="M28 50 H52 L48 56 H32 Z" fill="#F59E0B"/><path d="M32 56 L28 72 H52 L48 56 Z" fill="#64748B"/><circle cx="20" cy="20" r="2.5" fill="#FDE047"/><circle cx="62" cy="22" r="2.5" fill="#F472B6"/><circle cx="60" cy="44" r="2" fill="#34D399"/></svg>`,
+        8: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#1E293B"/><rect x="10" y="10" width="60" height="60" rx="8" fill="#0F172A" stroke="#92400E" stroke-width="3"/><circle cx="40" cy="40" r="18" fill="#F8FAFC" stroke="#3B82F6" stroke-width="3"/><path d="M40 40 V26 M40 40 V29" stroke="#1E3A8A" stroke-width="3" stroke-linecap="round"/><path d="M56 16 A6 6 0 1 0 64 24 A4.5 4.5 0 1 1 56 16 Z" fill="#FACC15"/><circle cx="20" cy="20" r="2" fill="#FDE047"/><circle cx="22" cy="58" r="2" fill="#FDE047"/></svg>`,
+        9: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#E0F2FE"/><polygon points="10,68 40,22 70,68" fill="#2563EB"/><polygon points="31,36 40,22 49,36 44,33 40,37 36,33" fill="#FFFFFF"/><path d="M46 44 H70 M48 50 H68 M52 44 V68 M64 44 V68" stroke="#DC2626" stroke-width="3.5" stroke-linecap="round"/><circle cx="20" cy="36" r="5" fill="#F9A8D4"/><circle cx="14" cy="46" r="4.5" fill="#F472B6"/><circle cx="24" cy="48" r="4" fill="#FBCFE8"/></svg>`,
+        10: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#FEF3C7"/><path d="M16 42 H64 C64 60 54 68 40 68 C26 68 16 60 16 42 Z" fill="#78350F" stroke="#451A03" stroke-width="2"/><ellipse cx="40" cy="42" rx="24" ry="8" fill="#D97706" stroke="#451A03" stroke-width="2"/><path d="M24 42 Q40 36 56 42 M26 45 Q40 40 54 45" stroke="#FEF3C7" stroke-width="2" fill="none"/><circle cx="38" cy="41" r="3" fill="#22C55E"/><circle cx="44" cy="42" r="2.5" fill="#4ADE80"/><path d="M50 38 L66 16 M55 40 L70 20" stroke="#92400E" stroke-width="3" stroke-linecap="round"/><path d="M30 28 Q26 22 32 16 M42 26 Q38 20 44 14" stroke="#9CA3AF" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`,
+        11: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#FEF2F2"/><polygon points="10,28 40,10 70,28" fill="#92400E"/><rect x="18" y="28" width="5" height="40" fill="#B45309"/><rect x="57" y="28" width="5" height="40" fill="#B45309"/><path d="M30 34 C30 26 50 26 50 34 L53 56 H27 Z" fill="#374151" stroke="#111827" stroke-width="2"/><path d="M20 40 Q15 46 20 52 M60 40 Q65 46 60 52" stroke="#F59E0B" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="12" y="66" width="56" height="5" rx="2" fill="#9CA3AF"/></svg>`,
+        12: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#F1F5F9"/><path d="M24 22 C18 14 34 10 36 18 C42 12 54 18 46 25 C50 32 34 32 30 26 C22 30 18 24 24 22 Z" fill="none" stroke="#64748B" stroke-width="2.5"/><circle cx="44" cy="52" r="16" fill="#FDE68A" stroke="#92400E" stroke-width="2"/><circle cx="39" cy="50" r="2" fill="#1E293B"/><circle cx="49" cy="50" r="2" fill="#1E293B"/><path d="M39 59 Q44 54 49 59" stroke="#92400E" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M56 44 Q60 48 56 52 Q52 48 56 44 Z" fill="#38BDF8"/></svg>`,
+        13: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#E0F2FE"/><path d="M16 24 H64 M20 32 H60 M26 24 V66 M54 24 V66" stroke="#DC2626" stroke-width="4" stroke-linecap="round"/><circle cx="40" cy="48" r="8" fill="#FDE68A" stroke="#92400E" stroke-width="1.5"/><path d="M30 68 C30 58 50 58 50 68 Z" fill="#F472B6"/><path d="M37 56 L40 52 L43 56" stroke="#92400E" stroke-width="2" fill="none"/></svg>`,
+        14: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#F3E8FF"/><circle cx="32" cy="30" r="7" fill="#9333EA"/><circle cx="44" cy="30" r="7" fill="#7E22CE"/><circle cx="26" cy="40" r="7" fill="#A855F7"/><circle cx="38" cy="40" r="7" fill="#9333EA"/><circle cx="50" cy="40" r="7" fill="#7E22CE"/><circle cx="32" cy="50" r="7" fill="#9333EA"/><circle cx="44" cy="50" r="7" fill="#A855F7"/><circle cx="38" cy="59" r="7" fill="#7E22CE"/><path d="M38 22 Q44 12 52 16" stroke="#16A34A" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="60" cy="60" r="12" fill="#FFFFFF" stroke="#92400E" stroke-width="2.5"/><path d="M60 60 V53 M60 60 H65" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/></svg>`,
+        15: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#ECFDF5"/><circle cx="34" cy="32" r="11" fill="#22C55E"/><circle cx="48" cy="32" r="11" fill="#16A34A"/><circle cx="34" cy="46" r="11" fill="#16A34A"/><circle cx="48" cy="46" r="11" fill="#22C55E"/><path d="M41 52 Q38 64 32 70" stroke="#15803D" stroke-width="4" fill="none" stroke-linecap="round"/><polygon points="18,22 20,16 22,22 28,24 22,26 20,32 18,26 12,24" fill="#FACC15"/><polygon points="62,56 64,51 66,56 71,58 66,60 64,65 62,60 57,58" fill="#FACC15"/></svg>`,
+        16: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#ECFEFF"/><path d="M22 18 L34 52" stroke="#92400E" stroke-width="4" stroke-linecap="round"/><polygon points="24,52 44,50 48,68 20,66" fill="#F59E0B" stroke="#B45309" stroke-width="2"/><rect x="50" y="46" width="18" height="20" rx="3" fill="#38BDF8" stroke="#0284C7" stroke-width="2"/><circle cx="54" cy="34" r="4" fill="#BAE6FD"/><circle cx="62" cy="26" r="3" fill="#BAE6FD"/><polygon points="48,18 50,13 52,18 57,20 52,22 50,27 48,22 43,20" fill="#FACC15"/></svg>`,
+        17: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#FEF2F2"/><rect x="24" y="24" width="32" height="48" rx="2" fill="#B45309" stroke="#78350F" stroke-width="2"/><rect x="26" y="10" width="28" height="10" rx="1" fill="#DC2626" stroke="#FACC15" stroke-width="1.5"/><rect x="11" y="24" width="10" height="44" rx="1" fill="#DC2626" stroke="#FACC15" stroke-width="1.5"/><rect x="59" y="24" width="10" height="44" rx="1" fill="#DC2626" stroke="#FACC15" stroke-width="1.5"/><polygon points="40,32 50,42 40,52 30,42" fill="#DC2626" stroke="#FACC15" stroke-width="1.5"/><text x="40" y="46" text-anchor="middle" font-size="12" font-weight="bold" fill="#FDE047">福</text></svg>`,
+        18: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#1E1B4B"/><ellipse cx="26" cy="30" rx="12" ry="10" fill="#EF4444" stroke="#FACC15" stroke-width="2"/><rect x="22" y="18" width="8" height="3" fill="#FACC15"/><path d="M26 40 V48" stroke="#FACC15" stroke-width="2"/><rect x="44" y="14" width="24" height="24" rx="3" fill="#0F172A" stroke="#64748B" stroke-width="2"/><path d="M56 20 A5 5 0 1 0 62 28 A4 4 0 1 1 56 20 Z" fill="#FDE047"/><rect x="14" y="54" width="52" height="14" rx="3" fill="#92400E"/><ellipse cx="32" cy="52" rx="8" ry="4" fill="#F8FAFC"/><ellipse cx="50" cy="52" rx="8" ry="4" fill="#FDE68A"/></svg>`,
+        19: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#FFF7ED"/><ellipse cx="40" cy="54" rx="28" ry="14" fill="#D97706" stroke="#92400E" stroke-width="2"/><ellipse cx="40" cy="46" rx="16" ry="9" fill="#EF4444" stroke="#991B1B" stroke-width="2"/><circle cx="34" cy="44" r="4" fill="#22C55E"/><circle cx="46" cy="44" r="4" fill="#FACC15"/><circle cx="40" cy="46" r="4" fill="#FB7185"/><path d="M32 30 Q30 22 36 16 M44 28 Q42 20 48 14" stroke="#F97316" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="18" cy="36" r="6" fill="#FDE68A" stroke="#92400E" stroke-width="1.5"/><circle cx="62" cy="36" r="6" fill="#FDE68A" stroke="#92400E" stroke-width="1.5"/></svg>`,
+        20: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#FEF2F2"/><circle cx="36" cy="24" r="10" fill="#FACC15" stroke="#B45309" stroke-width="2"/><rect x="33" y="21" width="6" height="6" fill="#FEF2F2"/><circle cx="48" cy="28" r="10" fill="#FDE047" stroke="#B45309" stroke-width="2"/><rect x="45" y="25" width="6" height="6" fill="#FEF2F2"/><rect x="22" y="28" width="36" height="42" rx="5" fill="#DC2626" stroke="#FACC15" stroke-width="2"/><polygon points="40,38 48,46 40,54 32,46" fill="#FACC15"/></svg>`,
+        21: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#1E1B4B"/><ellipse cx="20" cy="26" rx="8" ry="7" fill="#EF4444" stroke="#FACC15" stroke-width="1.5"/><ellipse cx="60" cy="26" rx="8" ry="7" fill="#EF4444" stroke="#FACC15" stroke-width="1.5"/><path d="M38 18 A6 6 0 1 0 46 26 A4.5 4.5 0 1 1 38 18 Z" fill="#FDE047"/><rect x="16" y="48" width="48" height="20" rx="8" fill="#B45309"/><circle cx="30" cy="44" r="7" fill="#FDE68A"/><circle cx="50" cy="44" r="7" fill="#FDE68A"/><circle cx="40" cy="48" r="6" fill="#FDE68A"/></svg>`,
+        22: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#DCFCE7"/><circle cx="22" cy="20" r="8" fill="#FACC15"/><path d="M12 72 Q40 44 68 72 Z" fill="#FDE68A"/><circle cx="58" cy="28" r="10" fill="#F9A8D4"/><circle cx="64" cy="36" r="8" fill="#F472B6"/><rect x="57" y="38" width="4" height="16" fill="#92400E"/><circle cx="34" cy="48" r="6" fill="#EF4444"/><circle cx="46" cy="48" r="6" fill="#EF4444"/></svg>`,
+        23: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#FEF2F2"/><circle cx="40" cy="38" r="20" fill="#DC2626" stroke="#FACC15" stroke-width="3"/><circle cx="32" cy="34" r="5" fill="#FFFFFF"/><circle cx="48" cy="34" r="5" fill="#FFFFFF"/><circle cx="33" cy="34" r="2.5" fill="#111827"/><circle cx="47" cy="34" r="2.5" fill="#111827"/><rect x="28" y="45" width="24" height="8" rx="4" fill="#FACC15"/><circle cx="22" cy="22" r="5" fill="#FACC15"/><circle cx="58" cy="22" r="5" fill="#FACC15"/><ellipse cx="40" cy="66" rx="14" ry="7" fill="#B91C1C" stroke="#FACC15" stroke-width="2"/></svg>`,
+        24: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#EFF6FF"/><path d="M12 30 Q40 12 68 30 Z" fill="#334155"/><rect x="18" y="30" width="44" height="6" fill="#16A34A"/><rect x="22" y="36" width="5" height="28" fill="#B91C1C"/><rect x="53" y="36" width="5" height="28" fill="#B91C1C"/><circle cx="34" cy="48" r="6" fill="#FDE68A"/><path d="M26 66 C26 56 42 56 42 66 Z" fill="#EC4899"/><circle cx="48" cy="48" r="6" fill="#FDE68A"/><path d="M40 66 C40 56 56 56 56 66 Z" fill="#3B82F6"/></svg>`,
+        25: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#FFFBEB"/><rect x="12" y="54" width="56" height="14" rx="4" fill="#FDE68A" stroke="#D97706" stroke-width="2"/><circle cx="54" cy="34" r="9" fill="#E5E7EB"/><circle cx="54" cy="38" r="7" fill="#FDE68A"/><path d="M44 58 C44 46 64 46 64 58 Z" fill="#6366F1"/><circle cx="26" cy="42" r="7" fill="#FDE68A"/><path d="M18 58 C18 48 36 48 36 58 Z" fill="#EF4444"/><path d="M32 52 L40 52" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/></svg>`,
+        26: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#F8FAFC"/><path d="M14 42 H66 C66 60 54 68 40 68 C26 68 14 60 14 42 Z" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2"/><ellipse cx="40" cy="42" rx="26" ry="9" fill="#FEF3C7" stroke="#94A3B8" stroke-width="2"/><ellipse cx="32" cy="42" rx="6" ry="3.5" fill="#FFFFFF" stroke="#CBD5E1"/><ellipse cx="48" cy="43" rx="6" ry="3.5" fill="#FFFFFF" stroke="#CBD5E1"/><ellipse cx="40" cy="39" rx="6" ry="3.5" fill="#FFFFFF" stroke="#CBD5E1"/><path d="M36 40 H44" stroke="#FACC15" stroke-width="3" stroke-linecap="round"/><path d="M32 26 Q28 20 34 14 M46 26 Q42 20 48 14" stroke="#94A3B8" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`,
+        27: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#FEFCE8"/><polygon points="56,42 72,66 40,66" fill="#FDE68A" stroke="#B45309" stroke-width="2"/><rect x="22" y="48" width="16" height="20" rx="6" fill="#D6D3D1" stroke="#78716C" stroke-width="2"/><path d="M30 48 L22 24 M30 48 L38 22" stroke="#78350F" stroke-width="2.5"/><circle cx="20" cy="24" r="6" fill="#FACC15"/><circle cx="28" cy="32" r="5" fill="#FDE047"/><circle cx="40" cy="24" r="6" fill="#F472B6"/><circle cx="34" cy="34" r="5" fill="#F9A8D4"/></svg>`,
+        28: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#F0FDF4"/><ellipse cx="40" cy="52" rx="28" ry="14" fill="#E7E5E4" stroke="#A8A29E" stroke-width="2"/><polygon points="40,22 64,34 40,46 16,34" fill="#22C55E" stroke="#15803D" stroke-width="2"/><polygon points="16,34 40,46 40,58 16,46" fill="#16A34A" stroke="#15803D" stroke-width="2"/><polygon points="64,34 40,46 40,58 64,46" fill="#15803D" stroke="#14532D" stroke-width="2"/><path d="M28 28 L52 40 M52 28 L28 40" stroke="#FDE68A" stroke-width="3"/></svg>`,
+        29: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#FFF7ED"/><ellipse cx="40" cy="58" rx="28" ry="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/><ellipse cx="40" cy="56" rx="16" ry="6" fill="#FB923C"/><path d="M22 56 Q30 50 38 56 M42 56 Q50 50 58 56" stroke="#22C55E" stroke-width="3" fill="none"/><path d="M28 60 Q40 54 52 60" stroke="#A855F7" stroke-width="3" fill="none"/><path d="M16 18 L36 34 M20 14 L38 30" stroke="#92400E" stroke-width="3" stroke-linecap="round"/><path d="M64 18 L44 34 M60 14 L42 30" stroke="#92400E" stroke-width="3" stroke-linecap="round"/><path d="M36 36 Q40 28 44 38 M34 42 Q40 34 46 44" stroke="#EF4444" stroke-width="2.5" fill="none"/><path d="M38 34 L42 46" stroke="#22C55E" stroke-width="2.5"/></svg>`,
+        30: `<svg viewBox="0 0 80 80" class="w-full h-full"><rect width="80" height="80" rx="16" fill="#FFF1F2"/><circle cx="40" cy="40" r="28" fill="#FFE4E6" stroke="#FB7185" stroke-width="2" stroke-dasharray="4 3"/><circle cx="30" cy="34" r="7" fill="#FDE68A"/><circle cx="50" cy="34" r="7" fill="#FDE68A"/><circle cx="40" cy="44" r="6.5" fill="#FDE68A"/><path d="M20 56 C20 46 40 46 40 56 Z" fill="#F43F5E"/><path d="M40 56 C40 46 60 46 60 56 Z" fill="#3B82F6"/><path d="M32 60 C32 52 48 52 48 60 Z" fill="#F59E0B"/><path d="M40 22 C38 18 33 19 34 23 C35 26 40 29 40 29 C40 29 45 26 46 23 C47 19 42 18 40 22 Z" fill="#EF4444"/></svg>`
+      };
+      return svgs[id] || svgs[1];
+    }
+
+    // Worksheet Part 3 exact 6 IDs: 煙火(4), 蕎麥麵(10), 春聯(17), 圍爐(19), 舞龍舞獅(23), 撈魚生(29)
+    const CLASSIC_CONNECT_IDS = [4, 10, 17, 19, 23, 29];
+
+    // Worksheet Part 4 exact 6 + Bonus 2
+    const COUNTRY_CLASSIC = [
+      { id: 'tw_cny', flag: '🇹🇼', country: '台灣（農曆新年）', code: 'F', custom: '圍爐吃年夜飯、發壓歲錢、走春', stamp: '台灣春節章' },
+      { id: 'us_ny', flag: '🇺🇸', country: '美國紐約（跨年）', code: 'C', custom: '等待水晶球緩緩落下', stamp: '紐約時報廣場章' },
+      { id: 'jp_ny', flag: '🇯🇵', country: '日本（大晦日跨年）', code: 'A', custom: '吃跨年蕎麥麵、敲除夜之鐘', stamp: '日本大晦日章' },
+      { id: 'es_ny', flag: '🇪🇸', country: '西班牙（跨年）', code: 'B', custom: '午夜吃 12 顆葡萄祈求好運', stamp: '西班牙葡萄章' },
+      { id: 'kr_cny', flag: '🇰🇷', country: '韓國（春節）', code: 'D', custom: '吃熱呼呼的年糕湯、行歲拜', stamp: '韓國春節章' },
+      { id: 'sgmy_cny', flag: '🇸🇬🇲🇾', country: '新加坡與馬來西亞（春節）', code: 'E', custom: '把七彩配料高高「撈魚生」', stamp: '星馬撈魚生章' },
+    ];
+    const COUNTRY_BONUS = [
+      { id: 'tw_ny', flag: '🇹🇼', country: '台灣（跨年與元旦）', code: 'G', custom: '參加跨年演唱會、看煙火、迎第一道曙光', stamp: '台灣跨年章' },
+      { id: 'vn_cny', flag: '🇻🇳', country: '越南（農曆新年）', code: 'H', custom: '擺放黃梅花或桃花、吃方形葉包年糕', stamp: '越南春節章' },
+      { id: 'jp_jan1', flag: '🇯🇵', country: '日本（元旦一早）', code: 'I', custom: '去神社「初詣」第一次參拜祈求平安', stamp: '日本初詣章' },
+      { id: 'tw_street', flag: '🏮', country: '台灣（大年初一到初五）', code: 'J', custom: '老街看舞龍舞獅、發錢母、廟裡祈福', stamp: '台灣走春章' },
+    ];
+
+    // Worksheet Part 5 exact 6 + Bonus 6
+    const FILL_CLASSIC = {
+      title: '講義經典關（6題）',
+      bank: ['曙光', '煩惱', '煙火', '大掃除', '壓歲錢', '團圓'],
+      questions: [
+        { before: '跨年倒數計時結束後，夜空施放了璀璨美麗的（', after: '）。', answer: '煙火', hint: '高樓在午夜施放、照亮夜空的光芒！' },
+        { before: '元旦清晨早起去高山或海邊，是為了迎接新年的第一道（', after: '）。', answer: '曙光', hint: '清晨大地初現的亮光，像阿里山日出！' },
+        { before: '日本除夜之鐘敲響 108 下，希望把過去一年的（', after: '）都敲走。', answer: '煩惱', hint: '情緒愁悶而不快活的心情。' },
+        { before: '過年前家家戶戶會進行（', after: '），把家裡整理得乾乾淨淨。', answer: '大掃除', hint: '大規模整理打掃家裡環境。' },
+        { before: '除夕夜長輩會發（', after: '），祝福晚輩平安長大。', answer: '壓歲錢', hint: '裝在紅包裡、長輩送給晚輩求福的錢。' },
+        { before: '不管哪一個國家過年，最重要的都是全家人聚在一起（', after: '）。', answer: '團圓', hint: '親屬相聚在一起！' },
+      ]
+    };
+
+    const FILL_BONUS = {
+      title: '進階挑戰關（6題）',
+      bank: ['水晶球', '蕎麥麵', '春聯', '守歲', '歲拜', '撈魚生'],
+      questions: [
+        { before: '在美國紐約時報廣場，大家會等待（', after: '）在午夜緩緩落下。', answer: '水晶球', hint: '透明晶亮的球體！' },
+        { before: '日本大晦日會吃一碗熱呼呼的跨年（', after: '），象徵長壽。', answer: '蕎麥麵', hint: '用蕎麥粉做成的麵條。' },
+        { before: '過年前，爺爺在門口兩側貼上紅底金字的（', after: '），增添喜氣。', answer: '春聯', hint: '以紅紙書寫的吉祥聯語。' },
+        { before: '除夕夜晚，全家人一起聊天陪伴、通宵不眠，這叫作（', after: '）。', answer: '守歲', hint: '除夕守夜不睡覺的習俗。' },
+        { before: '在韓國春節，晚輩穿上韓服向長輩行大禮拜年，稱為（', after: '）。', answer: '歲拜', hint: '韓國傳統的拜年大禮（Sebae）。' },
+        { before: '新加坡與馬來西亞華人過年時會一起高高（', after: '），大喊「發啊！」。', answer: '撈魚生', hint: '用筷子把生魚片與七彩配料高高撈起！' },
+      ]
+    };
+
+    // Worksheet Part 6 Sentence Crafting prompts
+    const SENTENCE_PROMPTS = [
+      { id: 15, word: '好運', starters: ['新的一年，我希望全家人都能擁有滿滿的……', '在西班牙跨年吃下十二顆葡萄，象徵……', '今天抽獎竟然抽到最大獎，真是太……'] },
+      { id: 3, word: '倒數計時', starters: ['跨年夜晚十一點五十九分，廣場上大家一起……', '運動會接力賽馬上就要開始了，裁判正在……', '距離寒假只剩下最後三天，我們每天都在……'] },
+      { id: 19, word: '圍爐', starters: ['除夕夜這天，不管在外地多忙，家人一定會回家……', '桌上擺滿熱呼呼的火鍋和年菜，全家人開心地……', '今年過年我們和爺爺奶奶一起……'] },
+      { id: 30, word: '團圓', starters: ['農曆新年最令人期待的，就是和許久不見的親人……', '不管是哪一個國家的過年，大家最珍惜的都是……', '一家人聚在一起吃年夜飯，享受溫馨的……'] },
+      { id: 22, word: '走春', starters: ['大年初一陽光普照，爸爸媽媽帶著我們出門……', '過年期間到廟裡祈福和向親戚拜年，就是最熱鬧的……'] },
+      { id: 5, word: '曙光', starters: ['元旦清晨我們早起爬上高山，就是為了迎接第一道……', '當金黃色的陽光灑在海面上，新年的……'] },
+    ];
+
+    const BADGES = [
+      { id: 'scholar', icon: '📚', name: '博學圖鑑王', desc: '在寶庫點亮至少 6 個生詞' },
+      { id: 'connect', icon: '🎨', name: '連連看神射手', desc: '完成一次看圖連連看挑戰' },
+      { id: 'passport', icon: '🌍', name: '世界節慶旅人', desc: '完成國家與習俗配對挑戰' },
+      { id: 'firework', icon: '🎆', name: '煙火填空大師', desc: '完成一次選詞填填看關卡' },
+      { id: 'writer', icon: '✍️', name: '創意造句達人', desc: '完成 2 題以上生詞造句' },
+      { id: 'boss', icon: '⚡', name: '跨年倒數王者', desc: '在跨年快問快答獲得 80 分以上' },
+    ];
+
+    // =========================================================================
+    // 2. SOUND ENGINE (Web Audio API) & SPEECH SYNTHESIS
+    // =========================================================================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playSound(type) {
+      if (!state.soundOn) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      if (type === 'click') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(680, now + 0.06);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.07);
+      } else if (type === 'correct') {
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.07);
+          gain.gain.setValueAtTime(0.12, now + i * 0.07);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.22);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now + i * 0.07); osc.stop(now + i * 0.07 + 0.24);
+        });
+      } else if (type === 'wrong') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.linearRampToValueAtTime(160, now + 0.18);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.22);
+      } else if (type === 'win') {
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.1);
+          gain.gain.setValueAtTime(0.14, now + i * 0.1);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.35);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now + i * 0.1); osc.stop(now + i * 0.1 + 0.38);
+        });
+      } else if (type === 'firework') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(180, now);
+        osc.frequency.exponentialRampToValueAtTime(40, now + 0.25);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.3);
+      }
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('💡', '此瀏覽器不支援語音朗讀功能');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'zh-TW';
+      utter.rate = 0.92;
+      window.speechSynthesis.speak(utter);
+    }
+
+    // =========================================================================
+    // 3. CANVAS FIREWORKS & CONFETTI ENGINE (Theme-Aware)
+    // =========================================================================
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    let particles = [];
+    let fxAnimId = null;
+
+    function resizeFx() {
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeFx);
+    window.addEventListener('themechange', () => { if (particles.length) drawFx(); });
+    resizeFx();
+
+    function launchFireworks(bursts = 3) {
+      playSound('firework');
+      const isLight = document.documentElement.classList.contains('light');
+      const palette = isLight
+        ? ['#DC2626', '#D97706', '#2563EB', '#16A34A', '#9333EA', '#E11D48']
+        : ['#F87171', '#FACC15', '#38BDF8', '#4ADE80', '#C084FC', '#FB7185'];
+
+      for (let b = 0; b < bursts; b++) {
+        const cx = fxCanvas.width * (0.2 + Math.random() * 0.6);
+        const cy = fxCanvas.height * (0.16 + Math.random() * 0.36);
+        const count = 26 + Math.floor(Math.random() * 14);
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+          const speed = 2.2 + Math.random() * 4.6;
+          particles.push({
+            x: cx, y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 1.2,
+            size: 3 + Math.random() * 3,
+            color: palette[Math.floor(Math.random() * palette.length)],
+            alpha: 1,
+            decay: 0.015 + Math.random() * 0.012
+          });
+        }
+      }
+      if (!fxAnimId) animateFx();
+    }
+
+    function drawFx() {
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      for (const p of particles) {
+        fxCtx.save();
+        fxCtx.globalAlpha = Math.max(0, p.alpha);
+        fxCtx.fillStyle = p.color;
+        fxCtx.beginPath();
+        fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        fxCtx.fill();
+        fxCtx.restore();
+      }
+    }
+
+    function animateFx() {
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.09;
+        p.vx *= 0.985;
+        p.alpha -= p.decay;
+      });
+      particles = particles.filter(p => p.alpha > 0);
+      drawFx();
+      if (particles.length > 0) {
+        fxAnimId = requestAnimationFrame(animateFx);
+      } else {
+        fxAnimId = null;
+        fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      }
+    }
+
+    // =========================================================================
+    // 4. GLOBAL GAME STATE
+    // =========================================================================
+    const state = {
+      tab: 'hub',
+      score: 0,
+      combo: 0,
+      bestCombo: 0,
+      soundOn: true,
+      learnedIds: new Set(),
+      badges: new Set(),
+      // Study
+      studySub: 'ny',
+      vocabFilter: 'all',
+      flashIndex: 0,
+      flashFlipped: false,
+      // Connect game
+      connectMode: 'classic', // classic | random
+      connectPairs: [],
+      connectRightOrder: [],
+      connectSelectedLeft: null,
+      connectMatched: new Set(),
+      connectMistakes: 0,
+      // Country game
+      countryMode: 'classic', // classic | bonus
+      countryList: [],
+      countryChoices: [],
+      countrySelectedCard: null,
+      countryMatched: new Set(),
+      countryMistakes: 0,
+      // Fill game
+      fillMode: 'classic', // classic | bonus
+      fillIndex: 0,
+      fillAnswers: {},
+      fillSelectedWord: null,
+      fillChecked: false,
+      // Sentence workshop
+      sentenceIndex: 0,
+      savedSentences: {},
+      // Boss quiz
+      bossActive: false,
+      bossFinished: false,
+      bossTime: 60,
+      bossTimerId: null,
+      bossScore: 0,
+      bossCorrect: 0,
+      bossTotal: 0,
+      bossQuestion: null,
+      bossLock: false,
+    };
+
+    function addPoints(pts, isCorrect = true) {
+      if (isCorrect) {
+        state.combo += 1;
+        state.bestCombo = Math.max(state.bestCombo, state.combo);
+        const bonus = state.combo >= 3 ? Math.min(state.combo * 2, 15) : 0;
+        state.score += pts + bonus;
+        playSound('correct');
+      } else {
+        state.combo = 0;
+        playSound('wrong');
+      }
+      updateHUD();
+    }
+
+    function unlockBadge(badgeId) {
+      if (state.badges.has(badgeId)) return;
+      state.badges.add(badgeId);
+      const b = BADGES.find(x => x.id === badgeId);
+      if (b) {
+        playSound('win');
+        launchFireworks(4);
+        showToast(b.icon, `解鎖徽章「${b.name}」！`);
+      }
+      updateHUD();
+    }
+
+    function markLearned(id, givePts = true) {
+      if (!state.learnedIds.has(id)) {
+        state.learnedIds.add(id);
+        if (givePts) addPoints(10, true);
+        if (state.learnedIds.size >= 6) unlockBadge('scholar');
+        updateHUD();
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(icon, msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-icon').textContent = icon;
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function getRankName() {
+      const s = state.score;
+      if (s >= 600) return '👑 世界節慶大宗師';
+      if (s >= 380) return '🎆 跨年煙火指揮官';
+      if (s >= 220) return '🏮 春節文化小博士';
+      if (s >= 100) return '🧭 節慶冒險家';
+      return '🌱 節慶見習生';
+    }
+
+    function updateHUD() {
+      document.getElementById('hud-score').textContent = state.score;
+      document.getElementById('hud-combo').textContent = state.combo > 1 ? `${state.combo}x` : state.combo;
+      document.getElementById('hud-badges').textContent = `${state.badges.size}/${BADGES.length}`;
+      document.getElementById('hud-rank').textContent = getRankName();
+      document.getElementById('hud-learned').textContent = `已點亮 ${state.learnedIds.size}/30 詞`;
+      const pct = Math.max(4, Math.min(100, Math.round(((state.learnedIds.size / 30) * 50) + ((state.badges.size / 6) * 50))));
+      document.getElementById('hud-progress-bar').style.width = `${pct}%`;
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.tab === state.tab;
+        btn.className = `nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer ${
+          active
+            ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] shadow-sm'
+            : 'bg-[var(--card)] text-[var(--foreground)] border-[var(--card-border)] hover:border-[var(--primary)]'
+        }`;
+      });
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // =========================================================================
+    // 5. VOCAB MODAL & BADGES MODAL
+    // =========================================================================
+    let currentModalVocabId = null;
+    function openVocabModal(id) {
+      const v = VOCAB.find(x => x.id === id);
+      if (!v) return;
+      currentModalVocabId = id;
+      playSound('click');
+      document.getElementById('modal-svg').innerHTML = getVocabSVG(v.id);
+      document.getElementById('modal-num').textContent = v.num;
+      const themeEl = document.getElementById('modal-theme');
+      if (v.theme === 'ny') {
+        themeEl.textContent = '🎆 跨年篇';
+        themeEl.className = 'text-xs font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-[var(--foreground)] border border-blue-500/30';
+      } else {
+        themeEl.textContent = '🧧 農曆年篇';
+        themeEl.className = 'text-xs font-bold px-2 py-0.5 rounded-full bg-red-500/15 text-[var(--foreground)] border border-red-500/30';
+      }
+      document.getElementById('modal-word').textContent = v.alt ? `${v.word}（${v.alt}）` : v.word;
+      document.getElementById('modal-zhuyin').textContent = v.zhuyin;
+      document.getElementById('modal-meaning').textContent = v.meaning;
+      document.getElementById('modal-example').textContent = v.example;
+
+      const markBtn = document.getElementById('modal-mark');
+      if (state.learnedIds.has(v.id)) {
+        markBtn.textContent = '⭐ 已點亮此生詞！';
+        markBtn.className = 'flex-1 py-2.5 px-3 rounded-xl border border-[var(--success)] bg-[var(--background)] text-[var(--success)] text-xs sm:text-sm font-bold cursor-pointer';
+      } else {
+        markBtn.textContent = '✅ 我記住了！(+10分)';
+        markBtn.className = 'flex-1 py-2.5 px-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-bold hover:opacity-90 transition cursor-pointer';
+      }
+      document.getElementById('vocab-modal').classList.remove('hidden');
+    }
+
+    document.getElementById('modal-close').onclick = () => document.getElementById('vocab-modal').classList.add('hidden');
+    document.getElementById('vocab-modal').onclick = (e) => { if (e.target.id === 'vocab-modal') e.target.classList.add('hidden'); };
+    document.getElementById('modal-speak').onclick = () => {
+      const v = VOCAB.find(x => x.id === currentModalVocabId);
+      if (v) speakText(`${v.word}。${v.example.replace(/（《.*?》）/g, '')}`);
+    };
+    document.getElementById('modal-mark').onclick = () => {
+      if (!currentModalVocabId) return;
+      if (!state.learnedIds.has(currentModalVocabId)) {
+        markLearned(currentModalVocabId, true);
+        showToast('🌟', '生詞已收進你的圖鑑！+10分');
+      }
+      openVocabModal(currentModalVocabId);
+      if (state.tab === 'study') renderView();
+    };
+
+    function openBadgesModal() {
+      playSound('click');
+      const grid = document.getElementById('badges-grid');
+      grid.innerHTML = BADGES.map(b => {
+        const unlocked = state.badges.has(b.id);
+        return `
+          <div class="p-3 rounded-2xl border ${unlocked ? 'border-[var(--primary)] bg-[var(--background)]' : 'border-[var(--card-border)] bg-[var(--background)] opacity-60'} text-center space-y-1.5">
+            <div class="text-3xl ${unlocked ? 'anim-float' : 'grayscale'}">${b.icon}</div>
+            <div class="text-xs font-extrabold">${b.name}</div>
+            <div class="text-xs text-[var(--muted-foreground)] leading-snug">${b.desc}</div>
+            <div class="text-xs font-bold ${unlocked ? 'text-[var(--success)]' : 'text-[var(--muted-foreground)]'}">${unlocked ? '✅ 已獲得' : '🔒 未解鎖'}</div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('badges-modal').classList.remove('hidden');
+    }
+    document.getElementById('btn-badges').onclick = openBadgesModal;
+    document.getElementById('badges-close').onclick = () => document.getElementById('badges-modal').classList.add('hidden');
+    document.getElementById('badges-modal').onclick = (e) => { if (e.target.id === 'badges-modal') e.target.classList.add('hidden'); };
+
+    // =========================================================================
+    // 6. VIEW RENDERERS
+    // =========================================================================
+    function switchTab(tab) {
+      if (state.bossTimerId && tab !== 'boss') {
+        clearInterval(state.bossTimerId);
+        state.bossTimerId = null;
+        state.bossActive = false;
+      }
+      state.tab = tab;
+      playSound('click');
+      if (tab === 'connect' && state.connectPairs.length === 0) initConnectGame('classic');
+      if (tab === 'country' && state.countryList.length === 0) initCountryGame('classic');
+      updateHUD();
+      renderView();
+    }
+
+    function renderView() {
+      const container = document.getElementById('app-view');
+      if (state.tab === 'hub') renderHub(container);
+      else if (state.tab === 'study') renderStudy(container);
+      else if (state.tab === 'connect') renderConnect(container);
+      else if (state.tab === 'country') renderCountry(container);
+      else if (state.tab === 'fill') renderFill(container);
+      else if (state.tab === 'sentence') renderSentence(container);
+      else if (state.tab === 'boss') renderBoss(container);
+    }
+
+    // ---------- TAB 1: HUB ----------
+    function renderHub(el) {
+      const stages = [
+        { tab: 'study', icon: '📖', tag: '暖身寶庫', badgeId: 'scholar', title: '互動課文 ＆ 30生詞圖鑑', desc: '邊讀「跨年」與「農曆新年」課文邊點擊生詞查辭典，還能玩翻牌閃卡聽發音！', color: 'border-amber-500/40' },
+        { tab: 'connect', icon: '🎨', tag: '講義第三部分', badgeId: 'connect', title: '看圖找生詞・連連看', desc: '看可愛插圖連到正確生詞！收錄講義 6 題經典關，還有 30 詞隨機大亂鬥模式。', color: 'border-pink-500/40' },
+        { tab: 'country', icon: '🌍', tag: '講義第四部分', badgeId: 'passport', title: '世界節慶配對列車', desc: '幫台灣、紐約、日本、西班牙、韓國、星馬與越南配對正確習俗，收集護照印章！', color: 'border-sky-500/40' },
+        { tab: 'fill', icon: '✨', tag: '講義第五部分', badgeId: 'firework', title: '選詞填填看・放煙火', desc: '從生詞寶庫選出最適合的詞填入句子，每答對一題就為你點燃璀璨煙火！', color: 'border-emerald-500/40' },
+        { tab: 'sentence', icon: '✍️', tag: '講義第六部分', badgeId: 'writer', title: '生詞造句小工坊', desc: '練習用「好運、倒數計時、圍爐、團圓」造句，附句型積木靈感與辭典小幫手！', color: 'border-violet-500/40' },
+        { tab: 'boss', icon: '⚡', tag: '終極挑戰', badgeId: 'boss', title: '60秒跨年倒數快問快答', desc: '看圖猜詞、注音考驗、各國習俗大混合！挑戰最高連擊與跨年倒數王者稱號！', color: 'border-red-500/40' },
+      ];
+
+      el.innerHTML = `
+        <div class="space-y-4 anim-pop">
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold">🎯 歡迎來到節慶文化遊樂園！</h2>
+              <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1">
+                建議先到「📖 課文與寶庫」認識 30 個生詞，再依序挑戰五大關卡，把所有徽章帶回家！
+              </p>
+            </div>
+            <button onclick="switchTab('study')" class="shrink-0 px-4 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-extrabold hover:opacity-90 transition cursor-pointer anim-pulse-ring">
+              🚀 立刻開始冒險
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            ${stages.map((st, idx) => {
+              const done = state.badges.has(st.badgeId);
+              return `
+                <button onclick="switchTab('${st.tab}')" class="text-left group rounded-2xl border-2 ${st.color} bg-[var(--card)] hover:border-[var(--primary)] p-4 transition-all hover:-translate-y-0.5 shadow-sm flex flex-col justify-between gap-3 cursor-pointer">
+                  <div class="space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-2xl">${st.icon}</span>
+                      <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[var(--background)] border border-[var(--card-border)] text-[var(--muted-foreground)]">${st.tag}</span>
+                    </div>
+                    <h3 class="text-base font-extrabold group-hover:text-[var(--primary)] transition">${idx + 1}. ${st.title}</h3>
+                    <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${st.desc}</p>
+                  </div>
+                  <div class="flex items-center justify-between pt-2 border-t border-[var(--card-border)] text-xs font-bold">
+                    <span class="${done ? 'text-[var(--success)]' : 'text-[var(--muted-foreground)]'}">${done ? '🏅 徽章已解鎖' : '⭐ 等待挑戰'}</span>
+                    <span class="text-[var(--primary)] group-hover:translate-x-1 transition-transform">進入關卡 →</span>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------- TAB 2: STUDY (Interactive Stories + 30 Vocab Vault + Flashcards) ----------
+    function renderStoryText(paragraphs) {
+      return paragraphs.map(p => {
+        const html = p.replace(/\[\[(\d+)\]\]/g, (_, numStr) => {
+          const id = parseInt(numStr, 10);
+          const v = VOCAB.find(x => x.id === id);
+          if (!v) return '';
+          const learned = state.learnedIds.has(id);
+          return `<button type="button" onclick="openVocabModal(${id})" class="vocab-pill">${learned ? '⭐' : ''}${v.word}<span class="text-xs opacity-70">${v.num}</span></button>`;
+        });
+        return `<p class="text-sm sm:text-base leading-8 indent-7">${html}</p>`;
+      }).join('');
+    }
+
+    function renderStudy(el) {
+      const filteredVocab = VOCAB.filter(v => state.vocabFilter === 'all' ? true : v.theme === state.vocabFilter);
+      if (state.flashIndex >= filteredVocab.length) state.flashIndex = 0;
+
+      el.innerHTML = `
+        <div class="space-y-4 anim-pop">
+          <!-- Sub-mode selector -->
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-3">
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="setStudySub('ny')" class="px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${state.studySub === 'ny' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--background)] border-[var(--card-border)]'}">🎆 課文一：跨年</button>
+              <button onclick="setStudySub('cny')" class="px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${state.studySub === 'cny' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--background)] border-[var(--card-border)]'}">🧧 課文二：農曆新年</button>
+              <button onclick="setStudySub('vault')" class="px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${state.studySub === 'vault' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--background)] border-[var(--card-border)]'}">📚 30生詞圖文寶庫</button>
+              <button onclick="setStudySub('flash')" class="px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${state.studySub === 'flash' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--background)] border-[var(--card-border)]'}">🃏 翻牌閃卡記憶</button>
+            </div>
+            <span class="text-xs text-[var(--muted-foreground)]">💡 點擊任何彩色生詞即可看插圖與聽發音！</span>
+          </div>
+
+          <div id="study-body"></div>
+        </div>
+      `;
+
+      const body = document.getElementById('study-body');
+      if (state.studySub === 'ny' || state.studySub === 'cny') {
+        const story = STORIES[state.studySub];
+        const plainText = story.paragraphs.map(p => p.replace(/\[\[(\d+)\]\]/g, (_, n) => VOCAB.find(x => x.id == n)?.word || '')).join(' ');
+        body.innerHTML = `
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-4 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--card-border)]">
+              <div>
+                <span class="text-xs font-bold text-[var(--primary)]">${story.subtitle}</span>
+                <h2 class="text-lg sm:text-xl font-extrabold mt-0.5">${story.badge} ${story.title}</h2>
+              </div>
+              <button id="btn-read-story" type="button" class="px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-xs font-bold cursor-pointer">
+                🔊 朗讀整篇課文
+              </button>
+            </div>
+            <div class="space-y-3 text-[var(--foreground)]">
+              ${renderStoryText(story.paragraphs)}
+            </div>
+            <div class="pt-3 border-t border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs text-[var(--muted-foreground)]">讀完課文了嗎？點開上面的彩色生詞可以集點拿「博學圖鑑王」徽章喔！</span>
+              <button onclick="setStudySub('${state.studySub === 'ny' ? 'cny' : 'vault'}')" class="px-3.5 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold cursor-pointer">
+                ${state.studySub === 'ny' ? '看下一篇：農曆新年 →' : '逛逛 30 生詞圖文寶庫 →'}
+              </button>
+            </div>
+          </div>
+        `;
+        document.getElementById('btn-read-story').onclick = () => speakText(`${story.title}。${plainText}`);
+      } else if (state.studySub === 'vault') {
+        body.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="setVocabFilter('all')" class="px-3 py-1.5 rounded-full text-xs font-bold border cursor-pointer ${state.vocabFilter === 'all' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--card)] border-[var(--card-border)]'}">全部（30詞）</button>
+              <button onclick="setVocabFilter('ny')" class="px-3 py-1.5 rounded-full text-xs font-bold border cursor-pointer ${state.vocabFilter === 'ny' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--card)] border-[var(--card-border)]'}">🎆 跨年篇（15詞）</button>
+              <button onclick="setVocabFilter('cny')" class="px-3 py-1.5 rounded-full text-xs font-bold border cursor-pointer ${state.vocabFilter === 'cny' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--card)] border-[var(--card-border)]'}">🧧 農曆年篇（15詞）</button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+              ${filteredVocab.map(v => {
+                const learned = state.learnedIds.has(v.id);
+                return `
+                  <button onclick="openVocabModal(${v.id})" class="rounded-2xl border ${learned ? 'border-[var(--success)]' : 'border-[var(--card-border)]'} bg-[var(--card)] hover:border-[var(--primary)] p-3 text-center space-y-2 transition hover:-translate-y-0.5 cursor-pointer shadow-sm">
+                    <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+                      <span class="font-mono">${v.num}</span>
+                      <span>${learned ? '⭐' : (v.theme === 'ny' ? '🎆' : '🧧')}</span>
+                    </div>
+                    <div class="w-16 h-16 mx-auto">${getVocabSVG(v.id)}</div>
+                    <div>
+                      <div class="text-sm font-extrabold">${v.word}</div>
+                      <div class="text-xs text-[var(--primary)] mt-0.5">${v.zhuyin}</div>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      } else if (state.studySub === 'flash') {
+        const v = filteredVocab[state.flashIndex];
+        const learned = state.learnedIds.has(v.id);
+        body.innerHTML = `
+          <div class="max-w-lg mx-auto space-y-4">
+            <div class="flex items-center justify-between text-xs">
+              <div class="flex gap-1.5">
+                <button onclick="setVocabFilter('all')" class="px-2.5 py-1 rounded-full font-bold border cursor-pointer ${state.vocabFilter === 'all' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--card)] border-[var(--card-border)]'}">全部</button>
+                <button onclick="setVocabFilter('ny')" class="px-2.5 py-1 rounded-full font-bold border cursor-pointer ${state.vocabFilter === 'ny' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--card)] border-[var(--card-border)]'}">跨年</button>
+                <button onclick="setVocabFilter('cny')" class="px-2.5 py-1 rounded-full font-bold border cursor-pointer ${state.vocabFilter === 'cny' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--card)] border-[var(--card-border)]'}">農曆年</button>
+              </div>
+              <span class="font-mono font-bold text-[var(--muted-foreground)]">${state.flashIndex + 1} / ${filteredVocab.length}</span>
+            </div>
+
+            <div class="perspective">
+              <div onclick="flipFlashCard()" class="flip-card ${state.flashFlipped ? 'flipped' : ''} cursor-pointer select-none">
+                <div class="flip-inner relative w-full min-h-[280px]">
+                  <!-- Front -->
+                  <div class="flip-face absolute inset-0 rounded-2xl border-2 border-[var(--border)] bg-[var(--card)] p-6 flex flex-col items-center justify-center text-center gap-3 shadow-md">
+                    <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[var(--background)] border border-[var(--card-border)] text-[var(--muted-foreground)]">${v.num} ${v.theme === 'ny' ? '🎆 跨年篇' : '🧧 農曆年篇'}</span>
+                    <div class="w-24 h-24">${getVocabSVG(v.id)}</div>
+                    <div class="text-2xl font-extrabold">${v.word}</div>
+                    <div class="text-sm font-bold text-[var(--primary)]">${v.zhuyin}</div>
+                    <div class="text-xs text-[var(--muted-foreground)] mt-1">👆 點擊卡片翻面看意思與例句</div>
+                  </div>
+                  <!-- Back -->
+                  <div class="flip-face flip-back absolute inset-0 rounded-2xl border-2 border-[var(--primary)] bg-[var(--card)] p-6 flex flex-col justify-between shadow-md">
+                    <div class="space-y-3">
+                      <div class="flex items-center justify-between">
+                        <span class="text-base font-extrabold text-[var(--primary)]">${v.word}（${v.zhuyin}）</span>
+                        <span class="text-xs font-bold ${learned ? 'text-[var(--success)]' : 'text-[var(--muted-foreground)]'}">${learned ? '⭐ 已學會' : '學習中'}</span>
+                      </div>
+                      <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--card-border)] text-xs sm:text-sm leading-relaxed">
+                        <strong class="text-[var(--muted-foreground)] block mb-1">📘 辭典意思</strong>
+                        ${v.meaning}
+                      </div>
+                      <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--card-border)] text-xs sm:text-sm leading-relaxed">
+                        <strong class="text-[var(--muted-foreground)] block mb-1">💬 例句</strong>
+                        ${v.example}
+                      </div>
+                    </div>
+                    <div class="text-center text-xs text-[var(--muted-foreground)]">👆 再次點擊翻回正面</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <button onclick="moveFlash(-1)" class="px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] text-xs sm:text-sm font-bold cursor-pointer">← 上一張</button>
+              <button onclick="speakText('${v.word}')" class="px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] text-xs sm:text-sm font-bold cursor-pointer">🔊 唸讀</button>
+              <button onclick="markFlashLearned(${v.id})" class="px-4 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-bold cursor-pointer">
+                ${learned ? '⭐ 已記住' : '✅ 記住了！'}
+              </button>
+              <button onclick="moveFlash(1)" class="px-4 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] text-xs sm:text-sm font-bold cursor-pointer">下一張 →</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function setStudySub(sub) { state.studySub = sub; playSound('click'); renderView(); }
+    function setVocabFilter(f) { state.vocabFilter = f; state.flashIndex = 0; state.flashFlipped = false; playSound('click'); renderView(); }
+    function flipFlashCard() { state.flashFlipped = !state.flashFlipped; playSound('click'); renderView(); }
+    function moveFlash(delta) {
+      const len = VOCAB.filter(v => state.vocabFilter === 'all' ? true : v.theme === state.vocabFilter).length;
+      state.flashIndex = (state.flashIndex + delta + len) % len;
+      state.flashFlipped = false;
+      playSound('click');
+      renderView();
+    }
+    function markFlashLearned(id) {
+      markLearned(id, true);
+      showToast('🌟', '好棒！這個生詞已經點亮了！');
+      renderView();
+    }
+
+    // ---------- TAB 3: CONNECT GAME (Part 3 + Random 30-Word Mode) ----------
+    function initConnectGame(mode) {
+      state.connectMode = mode;
+      let ids;
+      if (mode === 'classic') {
+        ids = [...CLASSIC_CONNECT_IDS];
+      } else {
+        ids = shuffle(VOCAB.map(v => v.id)).slice(0, 6);
+      }
+      state.connectPairs = ids.map(id => VOCAB.find(v => v.id === id));
+      // For classic mode, match the worksheet's right-column order: 春聯, 撈魚生, 煙火, 舞龍舞獅, 蕎麥麵, 圍爐
+      if (mode === 'classic') {
+        const rightIds = [17, 29, 4, 23, 10, 19];
+        state.connectRightOrder = rightIds.map(id => VOCAB.find(v => v.id === id));
+      } else {
+        state.connectRightOrder = shuffle(state.connectPairs);
+      }
+      state.connectSelectedLeft = null;
+      state.connectMatched = new Set();
+      state.connectMistakes = 0;
+    }
+
+    function renderConnect(el) {
+      const allDone = state.connectMatched.size === state.connectPairs.length && state.connectPairs.length > 0;
+      el.innerHTML = `
+        <div class="space-y-4 anim-pop">
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold">🎨 看圖找生詞・連連看大挑戰</h2>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">先點左邊的「節慶插圖」，再點右邊正確的「生詞與注音」把它們連起來！</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="restartConnect('classic')" class="px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${state.connectMode === 'classic' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--background)] border-[var(--card-border)]'}">📘 講義經典 6 題</button>
+              <button onclick="restartConnect('random')" class="px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${state.connectMode === 'random' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--background)] border-[var(--card-border)]'}">🎲 30詞隨機挑戰</button>
+            </div>
+          </div>
+
+          ${allDone ? `
+            <div class="rounded-2xl border-2 border-[var(--success)] bg-[var(--card)] p-5 text-center space-y-3 anim-pop">
+              <div class="text-4xl">🎉🎨🏆</div>
+              <h3 class="text-lg font-extrabold text-[var(--success)]">太厲害了！全部連線成功！</h3>
+              <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+                本局完成 6/6 配對，失誤次數：${state.connectMistakes} 次${state.connectMistakes === 0 ? '（完美無失誤！🌟）' : ''}
+              </p>
+              <div class="flex flex-wrap justify-center gap-2">
+                <button onclick="restartConnect('random')" class="px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-bold cursor-pointer">🎲 再抽 6 題新挑戰</button>
+                <button onclick="switchTab('country')" class="px-4 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs sm:text-sm font-bold cursor-pointer">前往下一關：國家配對 →</button>
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 relative" id="connect-board">
+            <div class="flex items-center justify-between text-xs font-bold text-[var(--muted-foreground)] mb-3">
+              <span>進度：${state.connectMatched.size} / ${state.connectPairs.length}</span>
+              <span>失誤：${state.connectMistakes} 次</span>
+            </div>
+
+            <div class="relative grid grid-cols-2 gap-6 sm:gap-16 items-center">
+              <!-- SVG Lines Overlay -->
+              <svg id="connect-svg" class="absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+
+              <!-- Left Column: Pictures -->
+              <div class="space-y-3 z-20">
+                ${state.connectPairs.map((v, idx) => {
+                  const matched = state.connectMatched.has(v.id);
+                  const selected = state.connectSelectedLeft === v.id;
+                  return `
+                    <button id="conn-left-${v.id}" onclick="selectConnectLeft(${v.id})" ${matched ? 'disabled' : ''} class="w-full p-2.5 rounded-2xl border-2 transition flex items-center justify-between gap-2 cursor-pointer ${
+                      matched
+                        ? 'border-[var(--success)] bg-[var(--background)] opacity-85'
+                        : selected
+                        ? 'border-[var(--primary)] bg-[var(--background)] ring-2 ring-[var(--primary)]/30 scale-[1.02]'
+                        : 'border-[var(--card-border)] bg-[var(--background)] hover:border-[var(--primary)]'
+                    }">
+                      <div class="flex items-center gap-2.5">
+                        <span class="text-xs font-bold text-[var(--muted-foreground)] w-4">${idx + 1}.</span>
+                        <div class="w-12 h-12 sm:w-14 sm:h-14 shrink-0">${getVocabSVG(v.id)}</div>
+                      </div>
+                      <span class="text-xs font-bold ${matched ? 'text-[var(--success)]' : selected ? 'text-[var(--primary)]' : 'text-[var(--muted-foreground)]'}">
+                        ${matched ? '✅' : '●'}
+                      </span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Right Column: Words -->
+              <div class="space-y-3 z-20">
+                ${state.connectRightOrder.map(v => {
+                  const matched = state.connectMatched.has(v.id);
+                  return `
+                    <button id="conn-right-${v.id}" onclick="selectConnectRight(${v.id})" ${matched ? 'disabled' : ''} class="w-full min-h-[70px] sm:min-h-[78px] px-3 py-2.5 rounded-2xl border-2 transition flex items-center gap-2.5 text-left cursor-pointer ${
+                      matched
+                        ? 'border-[var(--success)] bg-[var(--background)] opacity-85'
+                        : 'border-[var(--card-border)] bg-[var(--background)] hover:border-[var(--primary)]'
+                    }">
+                      <span class="text-xs font-bold ${matched ? 'text-[var(--success)]' : 'text-[var(--muted-foreground)]'}">${matched ? '✅' : '●'}</span>
+                      <div class="min-w-0">
+                        <div class="text-sm sm:text-base font-extrabold truncate">${v.word}</div>
+                        <div class="text-xs text-[var(--primary)] truncate">${v.zhuyin}</div>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      requestAnimationFrame(drawConnectLines);
+    }
+
+    function drawConnectLines() {
+      const svg = document.getElementById('connect-svg');
+      if (!svg) return;
+      const svgRect = svg.getBoundingClientRect();
+      const colors = ['#EF4444', '#F59E0B', '#10B981', '#3B82F6', '#8B5CF6', '#EC4899'];
+      let paths = '';
+      let i = 0;
+      state.connectMatched.forEach(id => {
+        const lEl = document.getElementById(`conn-left-${id}`);
+        const rEl = document.getElementById(`conn-right-${id}`);
+        if (!lEl || !rEl) return;
+        const lr = lEl.getBoundingClientRect();
+        const rr = rEl.getBoundingClientRect();
+        const x1 = lr.right - svgRect.left;
+        const y1 = lr.top + lr.height / 2 - svgRect.top;
+        const x2 = rr.left - svgRect.left;
+        const y2 = rr.top + rr.height / 2 - svgRect.top;
+        const cx = (x1 + x2) / 2;
+        const color = colors[i % colors.length];
+        paths += `<path d="M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}" fill="none" stroke="${color}" stroke-width="3.5" class="match-line"/>`;
+        i++;
+      });
+      svg.innerHTML = paths;
+    }
+    window.addEventListener('resize', () => { if (state.tab === 'connect') drawConnectLines(); });
+
+    function restartConnect(mode) {
+      playSound('click');
+      initConnectGame(mode);
+      renderView();
+    }
+
+    function selectConnectLeft(id) {
+      if (state.connectMatched.has(id)) return;
+      state.connectSelectedLeft = id;
+      playSound('click');
+      renderView();
+    }
+
+    function selectConnectRight(rightId) {
+      if (state.connectMatched.has(rightId)) return;
+      if (state.connectSelectedLeft === null) {
+        showToast('👆', '請先點選左邊的一張插圖喔！');
+        return;
+      }
+      if (state.connectSelectedLeft === rightId) {
+        state.connectMatched.add(rightId);
+        state.connectSelectedLeft = null;
+        markLearned(rightId, false);
+        addPoints(20, true);
+        const v = VOCAB.find(x => x.id === rightId);
+        showToast('✨', `答對了！這是「${v.word}」（${v.zhuyin}）`);
+        if (state.connectMatched.size === state.connectPairs.length) {
+          unlockBadge('connect');
+          launchFireworks(4);
+          playSound('win');
+        }
+        renderView();
+      } else {
+        state.connectMistakes += 1;
+        addPoints(0, false);
+        const btn = document.getElementById(`conn-right-${rightId}`);
+        if (btn) { btn.classList.add('anim-shake', 'border-[var(--error)]'); }
+        showToast('🤔', '再仔細看看圖片提示喔！');
+        setTimeout(() => renderView(), 420);
+      }
+    }
+
+    // ---------- TAB 4: COUNTRY & CUSTOMS MATCHING (Part 4 + Bonus) ----------
+    function initCountryGame(mode) {
+      state.countryMode = mode;
+      state.countryList = mode === 'classic' ? [...COUNTRY_CLASSIC] : [...COUNTRY_BONUS];
+      state.countryChoices = shuffle(state.countryList);
+      state.countrySelectedCard = null;
+      state.countryMatched = new Set();
+      state.countryMistakes = 0;
+    }
+
+    function renderCountry(el) {
+      const allDone = state.countryMatched.size === state.countryList.length && state.countryList.length > 0;
+      el.innerHTML = `
+        <div class="space-y-4 anim-pop">
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold">🌍 世界節慶配對列車・護照集章</h2>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">先點選一個「國家與節日」，再點選對應的「習俗卡片」，就能蓋下旅遊護照印章！</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="restartCountry('classic')" class="px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${state.countryMode === 'classic' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--background)] border-[var(--card-border)]'}">📘 講義經典 6 國</button>
+              <button onclick="restartCountry('bonus')" class="px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${state.countryMode === 'bonus' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--background)] border-[var(--card-border)]'}">✈️ 環遊加碼 4 站</button>
+            </div>
+          </div>
+
+          ${allDone ? `
+            <div class="rounded-2xl border-2 border-[var(--success)] bg-[var(--card)] p-5 text-center space-y-3 anim-pop">
+              <div class="text-4xl">🛂🌍✨</div>
+              <h3 class="text-lg font-extrabold text-[var(--success)]">護照印章全部收集完成！</h3>
+              <div class="flex flex-wrap justify-center gap-2">
+                ${state.countryList.map(c => `<span class="px-3 py-1 rounded-full text-xs font-extrabold border-2 border-dashed border-[var(--primary)] bg-[var(--background)]">${c.flag} ${c.stamp}</span>`).join('')}
+              </div>
+              <div class="flex flex-wrap justify-center gap-2 pt-1">
+                <button onclick="restartCountry('${state.countryMode === 'classic' ? 'bonus' : 'classic'}')" class="px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-bold cursor-pointer">
+                  ${state.countryMode === 'classic' ? '✈️ 挑戰環遊加碼 4 站' : '📘 重溫講義經典 6 國'}
+                </button>
+                <button onclick="switchTab('fill')" class="px-4 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs sm:text-sm font-bold cursor-pointer">下一關：選詞填填看 →</button>
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Countries -->
+            <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-2.5">
+              <div class="text-xs font-extrabold text-[var(--muted-foreground)] uppercase tracking-wider">1️⃣ 選擇國家與節日</div>
+              ${state.countryList.map((c, idx) => {
+                const matched = state.countryMatched.has(c.id);
+                const selected = state.countrySelectedCard === c.id;
+                return `
+                  <button onclick="selectCountry('${c.id}')" ${matched ? 'disabled' : ''} class="w-full p-3 rounded-xl border-2 text-left transition flex items-center justify-between gap-2 cursor-pointer ${
+                    matched
+                      ? 'border-[var(--success)] bg-[var(--background)] opacity-85'
+                      : selected
+                      ? 'border-[var(--primary)] bg-[var(--background)] ring-2 ring-[var(--primary)]/30'
+                      : 'border-[var(--card-border)] bg-[var(--background)] hover:border-[var(--primary)]'
+                  }">
+                    <div class="flex items-center gap-2.5">
+                      <span class="text-xl">${c.flag}</span>
+                      <div>
+                        <div class="text-sm font-extrabold">${idx + 1}. ${c.country}</div>
+                        ${matched ? `<div class="text-xs text-[var(--success)] font-bold mt-0.5">✅ (${c.code}) ${c.custom}</div>` : '<div class="text-xs text-[var(--muted-foreground)]">點擊後從右側選習俗</div>'}
+                      </div>
+                    </div>
+                    ${matched ? `<span class="shrink-0 text-xs font-extrabold px-2 py-0.5 rounded-full border border-dashed border-[var(--success)] text-[var(--success)]">已蓋章</span>` : `<span class="text-xs font-bold text-[var(--primary)]">${selected ? '選擇中' : '選我'}</span>`}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Customs -->
+            <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-2.5">
+              <div class="text-xs font-extrabold text-[var(--muted-foreground)] uppercase tracking-wider">2️⃣ 配對正確的節慶習俗</div>
+              ${state.countryChoices.map(c => {
+                const matched = state.countryMatched.has(c.id);
+                return `
+                  <button id="custom-opt-${c.id}" onclick="selectCustom('${c.id}')" ${matched ? 'disabled' : ''} class="w-full p-3.5 rounded-xl border-2 text-left transition flex items-center gap-3 cursor-pointer ${
+                    matched
+                      ? 'border-[var(--success)] bg-[var(--background)] opacity-50 line-through'
+                      : 'border-[var(--card-border)] bg-[var(--background)] hover:border-[var(--primary)]'
+                  }">
+                    <span class="w-7 h-7 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-extrabold flex items-center justify-center shrink-0">${c.code}</span>
+                    <span class="text-sm font-bold leading-snug">${c.custom}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function restartCountry(mode) { playSound('click'); initCountryGame(mode); renderView(); }
+    function selectCountry(id) {
+      if (state.countryMatched.has(id)) return;
+      state.countrySelectedCard = id;
+      playSound('click');
+      renderView();
+    }
+    function selectCustom(id) {
+      if (state.countryMatched.has(id)) return;
+      if (!state.countrySelectedCard) {
+        showToast('👆', '請先在左邊選擇一個國家喔！');
+        return;
+      }
+      if (state.countrySelectedCard === id) {
+        const c = state.countryList.find(x => x.id === id);
+        state.countryMatched.add(id);
+        state.countrySelectedCard = null;
+        addPoints(20, true);
+        showToast('🛂', `蓋章成功！${c.flag} ${c.stamp}`);
+        if (state.countryMatched.size === state.countryList.length) {
+          unlockBadge('passport');
+          launchFireworks(4);
+          playSound('win');
+        }
+        renderView();
+      } else {
+        state.countryMistakes += 1;
+        addPoints(0, false);
+        const btn = document.getElementById(`custom-opt-${id}`);
+        if (btn) btn.classList.add('anim-shake', 'border-[var(--error)]');
+        showToast('🧭', '這個習俗是別的國家的喔，再想想！');
+        setTimeout(() => renderView(), 420);
+      }
+    }
+
+    // ---------- TAB 5: FILL IN THE BLANKS (Part 5 + Bonus) ----------
+    function renderFill(el) {
+      const pack = state.fillMode === 'classic' ? FILL_CLASSIC : FILL_BONUS;
+      const usedWords = Object.values(state.fillAnswers);
+      const answeredCount = Object.keys(state.fillAnswers).length;
+      const allCorrect = state.fillChecked && pack.questions.every((q, i) => state.fillAnswers[i] === q.answer);
+
+      el.innerHTML = `
+        <div class="space-y-4 anim-pop">
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold">✨ 生詞選詞填填看・煙火慶典</h2>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">點選「生詞寶庫」裡的詞語，再點句子裡的空格把它放進去！全部填完按「核對答案」放煙火！</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="switchFillMode('classic')" class="px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${state.fillMode === 'classic' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--background)] border-[var(--card-border)]'}">📘 講義經典 6 題</button>
+              <button onclick="switchFillMode('bonus')" class="px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer ${state.fillMode === 'bonus' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--background)] border-[var(--card-border)]'}">🔥 進階加碼 6 題</button>
+            </div>
+          </div>
+
+          <!-- Sticky Word Bank -->
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-[var(--muted-foreground)]">🏮 【生詞寶庫】點選一個生詞：</span>
+              ${state.fillSelectedWord ? `<span class="text-xs font-bold text-[var(--primary)]">目前已拿起：「${state.fillSelectedWord}」，請點下方空格！</span>` : ''}
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${pack.bank.map((w, i) => {
+                const isUsed = usedWords.includes(w);
+                const isSelected = state.fillSelectedWord === w;
+                return `
+                  <button onclick="pickFillWord('${w}')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition cursor-pointer ${
+                    isSelected
+                      ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] scale-105 shadow-md'
+                      : isUsed
+                      ? 'bg-[var(--background)] text-[var(--muted-foreground)] border-dashed border-[var(--card-border)] opacity-60'
+                      : 'bg-[var(--background)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]'
+                  }">
+                    ${['①','②','③','④','⑤','⑥'][i]} ${w}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Sentences -->
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-3">
+            ${pack.questions.map((q, idx) => {
+              const val = state.fillAnswers[idx] || '';
+              const isRight = state.fillChecked && val === q.answer;
+              const isWrong = state.fillChecked && val !== q.answer;
+              return `
+                <div class="p-3.5 rounded-xl border ${isRight ? 'border-[var(--success)] bg-[var(--background)]' : isWrong ? 'border-[var(--error)] bg-[var(--background)]' : 'border-[var(--card-border)] bg-[var(--background)]'} space-y-1.5">
+                  <div class="text-sm sm:text-base leading-8 flex flex-wrap items-center gap-1">
+                    <span class="font-extrabold text-[var(--primary)] mr-1">${idx + 1}.</span>
+                    <span>${q.before}</span>
+                    <button onclick="placeFillWord(${idx})" class="inline-flex items-center justify-center min-w-[84px] px-3 py-0.5 mx-1 rounded-lg border-2 text-sm font-extrabold transition cursor-pointer ${
+                      isRight
+                        ? 'border-[var(--success)] text-[var(--success)] bg-[var(--card)]'
+                        : isWrong
+                        ? 'border-[var(--error)] text-[var(--error)] bg-[var(--card)]'
+                        : val
+                        ? 'border-[var(--primary)] text-[var(--primary)] bg-[var(--card)]'
+                        : 'border-dashed border-[var(--muted-foreground)] text-[var(--muted-foreground)] hover:border-[var(--primary)]'
+                    }">
+                      ${val || '點此填入'}
+                    </button>
+                    <span>${q.after}</span>
+                    ${isRight ? '<span class="ml-1 text-base">🎆</span>' : ''}
+                  </div>
+                  ${isWrong ? `<div class="text-xs text-[var(--error)] font-bold">💡 提示：${q.hint}（點空格可清除重選）</div>` : ''}
+                </div>
+              `;
+            }).join('')}
+
+            <div class="pt-2 flex flex-wrap items-center justify-between gap-2">
+              <button onclick="resetFill()" class="px-4 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs sm:text-sm font-bold cursor-pointer">🔄 清空重填</button>
+              <div class="flex gap-2">
+                ${allCorrect ? `
+                  <button onclick="switchFillMode('${state.fillMode === 'classic' ? 'bonus' : 'classic'}')" class="px-4 py-2 rounded-xl border border-[var(--primary)] text-[var(--primary)] text-xs sm:text-sm font-bold cursor-pointer">
+                    ${state.fillMode === 'classic' ? '🔥 挑戰進階加碼 6 題' : '📘 回經典關'}
+                  </button>
+                  <button onclick="switchTab('sentence')" class="px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-bold cursor-pointer">下一關：造句小工坊 →</button>
+                ` : `
+                  <button onclick="checkFillAnswers()" class="px-5 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-extrabold hover:opacity-90 transition cursor-pointer">
+                    🎆 核對答案（${answeredCount}/${pack.questions.length}）
+                  </button>
+                `}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function switchFillMode(mode) {
+      state.fillMode = mode;
+      state.fillAnswers = {};
+      state.fillSelectedWord = null;
+      state.fillChecked = false;
+      playSound('click');
+      renderView();
+    }
+    function pickFillWord(word) {
+      state.fillSelectedWord = state.fillSelectedWord === word ? null : word;
+      playSound('click');
+      renderView();
+    }
+    function placeFillWord(idx) {
+      state.fillChecked = false;
+      if (state.fillSelectedWord) {
+        // Remove word if used elsewhere
+        for (const k in state.fillAnswers) {
+          if (state.fillAnswers[k] === state.fillSelectedWord) delete state.fillAnswers[k];
+        }
+        state.fillAnswers[idx] = state.fillSelectedWord;
+        state.fillSelectedWord = null;
+        playSound('click');
+      } else if (state.fillAnswers[idx]) {
+        delete state.fillAnswers[idx];
+        playSound('click');
+      } else {
+        showToast('👆', '請先從上面的「生詞寶庫」點選一個生詞！');
+      }
+      renderView();
+    }
+    function resetFill() {
+      state.fillAnswers = {};
+      state.fillSelectedWord = null;
+      state.fillChecked = false;
+      playSound('click');
+      renderView();
+    }
+    function checkFillAnswers() {
+      const pack = state.fillMode === 'classic' ? FILL_CLASSIC : FILL_BONUS;
+      state.fillChecked = true;
+      let correctCount = 0;
+      pack.questions.forEach((q, i) => {
+        if (state.fillAnswers[i] === q.answer) correctCount++;
+      });
+      if (correctCount === pack.questions.length) {
+        addPoints(60, true);
+        launchFireworks(5);
+        playSound('win');
+        unlockBadge('firework');
+        showToast('🎆', '太棒了！全部答對，綻放滿天煙火！+60分');
+      } else {
+        addPoints(0, false);
+        showToast('💡', `答對了 ${correctCount}/${pack.questions.length} 題，看看紅框提示再修正一下喔！`);
+      }
+      renderView();
+    }
+
+    // ---------- TAB 6: SENTENCE WORKSHOP (Part 6) ----------
+    function renderSentence(el) {
+      const item = SENTENCE_PROMPTS[state.sentenceIndex];
+      const v = VOCAB.find(x => x.id === item.id);
+      const savedVal = state.savedSentences[item.word] || '';
+      const completedCount = Object.keys(state.savedSentences).length;
+
+      el.innerHTML = `
+        <div class="space-y-4 anim-pop">
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold">✍️ 創意生詞造句小工坊</h2>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">參考辭典意思、例句或點擊「句型積木」，寫出屬於你的精采句子！完成 2 題即可解鎖徽章。</p>
+            </div>
+            <span class="text-xs font-extrabold px-3 py-1.5 rounded-xl bg-[var(--background)] border border-[var(--card-border)]">已完成：${completedCount} / ${SENTENCE_PROMPTS.length} 題</span>
+          </div>
+
+          <!-- Word Selector Pills -->
+          <div class="flex flex-wrap gap-2">
+            ${SENTENCE_PROMPTS.map((sp, i) => {
+              const done = !!state.savedSentences[sp.word];
+              const active = i === state.sentenceIndex;
+              return `
+                <button onclick="selectSentencePrompt(${i})" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 transition cursor-pointer ${
+                  active
+                    ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+                    : done
+                    ? 'bg-[var(--card)] border-[var(--success)] text-[var(--success)]'
+                    : 'bg-[var(--card)] border-[var(--card-border)] hover:border-[var(--primary)]'
+                }">
+                  ${done ? '✅ ' : ''}${i < 4 ? '📘 ' : '⭐ '}【${sp.word}】
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+            <!-- Left: Reference Card -->
+            <div class="lg:col-span-2 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-3">
+              <div class="flex items-center gap-3">
+                <div class="w-16 h-16 shrink-0">${getVocabSVG(v.id)}</div>
+                <div>
+                  <div class="text-lg font-extrabold">【${v.word}】</div>
+                  <div class="text-xs font-bold text-[var(--primary)]">${v.zhuyin}</div>
+                  <button onclick="speakText('${v.word}。${v.example.replace(/（《.*?》）/g, '')}')" class="mt-1 text-xs font-bold underline text-[var(--muted-foreground)] hover:text-[var(--primary)] cursor-pointer">🔊 聽例句發音</button>
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--card-border)] text-xs leading-relaxed">
+                <strong class="block text-[var(--muted-foreground)] mb-1">📘 辭典意思</strong>
+                ${v.meaning}
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--card-border)] text-xs leading-relaxed">
+                <strong class="block text-[var(--muted-foreground)] mb-1">💬 參考例句</strong>
+                ${v.example}
+              </div>
+            </div>
+
+            <!-- Right: Crafting Area -->
+            <div class="lg:col-span-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-3 flex flex-col justify-between">
+              <div class="space-y-3">
+                <div>
+                  <div class="text-xs font-bold text-[var(--muted-foreground)] mb-1.5">🧩 句型積木靈感（點一下幫你開頭）：</div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${item.starters.map(st => `
+                      <button type="button" onclick="applyStarter('${st.replace('……', '')}')" class="text-left text-xs px-2.5 py-1.5 rounded-lg border border-[var(--card-border)] bg-[var(--background)] hover:border-[var(--primary)] transition cursor-pointer">
+                        ➕ ${st}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div>
+                  <label for="sentence-input" class="block text-xs font-bold text-[var(--muted-foreground)] mb-1.5">✏️ 請用「<span class="text-[var(--primary)]">${item.word}</span>」造一個完整的句子：</label>
+                  <textarea id="sentence-input" rows="3" placeholder="例如：今年除夕夜，全家人終於可以聚在一起……" class="w-full rounded-xl border-2 border-[var(--border)] bg-[var(--background)] p-3 text-sm text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">${savedVal}</textarea>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                <button type="button" onclick="insertTargetWord('${item.word}')" class="px-3 py-2 rounded-xl border border-[var(--card-border)] bg-[var(--background)] hover:border-[var(--primary)] text-xs font-bold cursor-pointer">
+                  ✨ 插入「${item.word}」
+                </button>
+                <button type="button" onclick="submitSentence('${item.word}')" class="px-5 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-extrabold hover:opacity-90 transition cursor-pointer">
+                  🌟 送出造句並蓋讚章！
+                </button>
+              </div>
+            </div>
+          </div>
+
+          ${completedCount > 0 ? `
+            <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-2">
+              <h3 class="text-sm font-extrabold">📖 我的節慶造句作品集</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${Object.entries(state.savedSentences).map(([w, txt]) => `
+                  <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--card-border)] text-xs sm:text-sm">
+                    <span class="font-extrabold text-[var(--primary)]">【${w}】</span>
+                    <span>${txt.replaceAll(w, `<strong class="underline decoration-[var(--primary)]">${w}</strong>`)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function selectSentencePrompt(i) { state.sentenceIndex = i; playSound('click'); renderView(); }
+    function applyStarter(prefix) {
+      const inp = document.getElementById('sentence-input');
+      if (inp) { inp.value = prefix; inp.focus(); playSound('click'); }
+    }
+    function insertTargetWord(w) {
+      const inp = document.getElementById('sentence-input');
+      if (inp) { inp.value += w; inp.focus(); playSound('click'); }
+    }
+    function submitSentence(w) {
+      const inp = document.getElementById('sentence-input');
+      if (!inp) return;
+      const text = inp.value.trim();
+      if (!text.includes(w)) {
+        addPoints(0, false);
+        showToast('💡', `句子裡要記得用到「${w}」這個生詞喔！`);
+        return;
+      }
+      if (text.length < w.length + 5) {
+        addPoints(0, false);
+        showToast('✍️', '句子再寫長一點點，會更生動完整喔！');
+        return;
+      }
+      const isNew = !state.savedSentences[w];
+      state.savedSentences[w] = text;
+      if (isNew) {
+        addPoints(30, true);
+        launchFireworks(2);
+        showToast('🌟', `造句太棒了！獲得「甲上上」讚章 +30分！`);
+      } else {
+        playSound('correct');
+        showToast('✨', '已更新你的精采造句！');
+      }
+      if (Object.keys(state.savedSentences).length >= 2) unlockBadge('writer');
+      renderView();
+    }
+
+    // ---------- TAB 7: 60s BOSS ARCADE QUIZ ----------
+    function generateBossQuestion() {
+      const type = Math.floor(Math.random() * 4);
+      const target = VOCAB[Math.floor(Math.random() * VOCAB.length)];
+      const distractors = shuffle(VOCAB.filter(v => v.id !== target.id)).slice(0, 3);
+
+      if (type === 0) {
+        // Picture -> Word
+        return {
+          badge: '🖼️ 看圖猜生詞',
+          svgId: target.id,
+          prompt: '這張插圖代表哪一個節慶生詞？',
+          answer: target.word,
+          options: shuffle([target, ...distractors]).map(v => ({ label: v.word, sub: v.zhuyin, val: v.word }))
+        };
+      } else if (type === 1) {
+        // Definition -> Word
+        const cleanDef = target.meaning.replace(/（《.*?》）|《.*?》/g, '');
+        return {
+          badge: '📘 辭典意思大考驗',
+          svgId: null,
+          prompt: `哪個生詞的意思是：「${cleanDef.slice(0, 48)}${cleanDef.length > 48 ? '…' : ''}」？`,
+          answer: target.word,
+          options: shuffle([target, ...distractors]).map(v => ({ label: v.word, sub: v.zhuyin, val: v.word }))
+        };
+      } else if (type === 2) {
+        // Word -> Zhuyin
+        return {
+          badge: '🎵 注音讀音挑戰',
+          svgId: target.id,
+          prompt: `「${target.word}」的正確注音是哪一個？`,
+          answer: target.zhuyin,
+          options: shuffle([target, ...distractors]).map(v => ({ label: v.zhuyin, sub: '', val: v.zhuyin }))
+        };
+      } else {
+        // Country custom
+        const allCountries = [...COUNTRY_CLASSIC, ...COUNTRY_BONUS];
+        const cTarget = allCountries[Math.floor(Math.random() * allCountries.length)];
+        const cOthers = shuffle(allCountries.filter(c => c.id !== cTarget.id)).slice(0, 3);
+        return {
+          badge: '🌍 世界習俗搶答',
+          svgId: null,
+          prompt: `${cTarget.flag} 在「${cTarget.country}」，人們會做哪一項慶祝活動？`,
+          answer: cTarget.custom,
+          options: shuffle([cTarget, ...cOthers]).map(c => ({ label: c.custom, sub: '', val: c.custom }))
+        };
+      }
+    }
+
+    function startBossGame() {
+      state.bossActive = true;
+      state.bossFinished = false;
+      state.bossTime = 60;
+      state.bossScore = 0;
+      state.bossCorrect = 0;
+      state.bossTotal = 0;
+      state.bossLock = false;
+      state.bossQuestion = generateBossQuestion();
+      playSound('click');
+      clearInterval(state.bossTimerId);
+      state.bossTimerId = setInterval(() => {
+        state.bossTime -= 1;
+        const tEl = document.getElementById('boss-timer');
+        if (tEl) tEl.textContent = `${state.bossTime}s`;
+        if (state.bossTime <= 0) {
+          clearInterval(state.bossTimerId);
+          state.bossTimerId = null;
+          state.bossActive = false;
+          state.bossFinished = true;
+          if (state.bossScore >= 80) {
+            unlockBadge('boss');
+            launchFireworks(5);
+            playSound('win');
+          } else {
+            launchFireworks(2);
+          }
+          renderView();
+        }
+      }, 1000);
+      renderView();
+    }
+
+    function answerBoss(idx) {
+      if (state.bossLock || !state.bossActive) return;
+      state.bossLock = true;
+      const q = state.bossQuestion;
+      const chosen = q.options[idx];
+      state.bossTotal += 1;
+      const btn = document.getElementById(`boss-opt-${idx}`);
+      if (chosen.val === q.answer) {
+        state.bossCorrect += 1;
+        const gain = 20 + Math.min(state.combo * 3, 15);
+        state.bossScore += gain;
+        addPoints(20, true);
+        if (btn) btn.className = 'p-3.5 rounded-xl border-2 border-[var(--success)] bg-[var(--success)]/15 text-left font-bold transition';
+        if (state.combo > 0 && state.combo % 3 === 0) launchFireworks(2);
+      } else {
+        addPoints(0, false);
+        if (btn) btn.className = 'p-3.5 rounded-xl border-2 border-[var(--error)] bg-[var(--error)]/15 text-left font-bold anim-shake';
+        showToast('💡', `正確答案是：${q.answer}`);
+      }
+      setTimeout(() => {
+        if (!state.bossActive) return;
+        state.bossLock = false;
+        state.bossQuestion = generateBossQuestion();
+        renderView();
+      }, 520);
+    }
+
+    function renderBoss(el) {
+      if (!state.bossActive && !state.bossFinished) {
+        el.innerHTML = `
+          <div class="max-w-xl mx-auto rounded-2xl border-2 border-[var(--primary)] bg-[var(--card)] p-6 text-center space-y-4 anim-pop shadow-sm">
+            <div class="text-5xl anim-float">⚡🎆⏱️</div>
+            <h2 class="text-xl font-extrabold">60秒跨年倒數・快問快答大魔王！</h2>
+            <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+              隨機混合「看圖猜詞」、「辭典意思」、「注音讀音」與「世界節慶習俗」！<br/>
+              連擊越高加分越多，60 秒內拿到 <strong>80 分以上</strong>即可獲得「⚡ 跨年倒數王者」徽章！
+            </p>
+            <button onclick="startBossGame()" class="px-6 py-3 rounded-2xl bg-[var(--primary)] text-[var(--primary-foreground)] text-base font-extrabold hover:opacity-90 transition cursor-pointer anim-pulse-ring">
+              🚀 開始 60 秒倒數挑戰！
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.bossFinished) {
+        const acc = state.bossTotal ? Math.round((state.bossCorrect / state.bossTotal) * 100) : 0;
+        const passed = state.bossScore >= 80;
+        el.innerHTML = `
+          <div class="max-w-xl mx-auto rounded-2xl border-2 ${passed ? 'border-[var(--success)]' : 'border-[var(--primary)]'} bg-[var(--card)] p-6 text-center space-y-4 anim-pop">
+            <div class="text-5xl">${passed ? '🏆🎆🎉' : '💪🏮✨'}</div>
+            <h2 class="text-xl font-extrabold">${passed ? '新年快樂！你是跨年倒數王者！' : '時間到！表現很不錯喔！'}</h2>
+            <div class="grid grid-cols-3 gap-3">
+              <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--card-border)]">
+                <div class="text-xs text-[var(--muted-foreground)]">本局得分</div>
+                <div class="text-xl font-extrabold text-[var(--primary)] tabular-nums">${state.bossScore}</div>
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--card-border)]">
+                <div class="text-xs text-[var(--muted-foreground)]">答對題數</div>
+                <div class="text-xl font-extrabold text-[var(--success)] tabular-nums">${state.bossCorrect}/${state.bossTotal}</div>
+              </div>
+              <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--card-border)]">
+                <div class="text-xs text-[var(--muted-foreground)]">正確率</div>
+                <div class="text-xl font-extrabold tabular-nums">${acc}%</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap justify-center gap-2">
+              <button onclick="startBossGame()" class="px-5 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-extrabold cursor-pointer">🔄 再挑戰一次</button>
+              <button onclick="switchTab('hub')" class="px-5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm font-bold cursor-pointer">🗺️ 回到冒險地圖</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const q = state.bossQuestion;
+      el.innerHTML = `
+        <div class="max-w-2xl mx-auto space-y-4 anim-pop">
+          <div class="flex items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--card)] px-4 py-3">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)]">${q.badge}</span>
+              <span class="text-xs font-bold text-[var(--muted-foreground)]">答對 ${state.bossCorrect} 題</span>
+            </div>
+            <div class="flex items-center gap-4">
+              <span class="text-sm font-extrabold text-[var(--primary)] tabular-nums">得分 ${state.bossScore}</span>
+              <span id="boss-timer" class="px-3 py-1 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm font-mono font-extrabold tabular-nums ${state.bossTime <= 10 ? 'text-[var(--error)]' : ''}">${state.bossTime}s</span>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-4 text-center">
+            ${q.svgId ? `<div class="w-24 h-24 mx-auto">${getVocabSVG(q.svgId)}</div>` : ''}
+            <h3 class="text-base sm:text-lg font-extrabold leading-relaxed">${q.prompt}</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              ${q.options.map((opt, idx) => `
+                <button id="boss-opt-${idx}" onclick="answerBoss(${idx})" class="p-3.5 rounded-xl border-2 border-[var(--card-border)] bg-[var(--background)] hover:border-[var(--primary)] text-left transition cursor-pointer">
+                  <div class="text-sm sm:text-base font-extrabold">${['A','B','C','D'][idx]}. ${opt.label}</div>
+                  ${opt.sub ? `<div class="text-xs text-[var(--primary)] mt-0.5">${opt.sub}</div>` : ''}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. WIRE UP GLOBAL CONTROLS & BOOT
+    // =========================================================================
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('btn-sound').onclick = () => {
+      state.soundOn = !state.soundOn;
+      document.getElementById('btn-sound').textContent = state.soundOn ? '🔊 音效開' : '🔇 靜音';
+      if (state.soundOn) playSound('click');
+    };
+
+    document.getElementById('btn-firework').onclick = () => {
+      launchFireworks(3);
+      showToast('🎆', '新年快樂！願你新的一年好運滿滿！');
+    };
+
+    updateHUD();
+    renderView();
+  </script>
+</body>
+</html>
